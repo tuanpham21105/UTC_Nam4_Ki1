@@ -53,7 +53,7 @@
 ### Nội dung
 
 - Ko có BTL
-- Thi Thực hành
+- Thi tự luận
 
 ### Tài liệu
 
@@ -67,7 +67,7 @@
 ### Nội dung
 
 * Điểm quá trình: Chuyển cần + Bài ktra(Làm vào cuối kì)
-* Btl: Tùy chọn, miễn thi cuối kì, cộng tối đa 2 điểm vào bài thi cuối kì
+* Btl: Tùy chọn, miễn kiểm tra giữ kì, cộng tối đa 2 điểm vào bài thi cuối kì
 * Thi tự luận
 
 ### Tài liệu
