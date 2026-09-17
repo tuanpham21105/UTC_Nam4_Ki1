@@ -1,0 +1,16 @@
+.katex-display {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+.katex-display > .katex {
+  display: block;
+  text-align: center;
+}
+
+p > img:only-child {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}

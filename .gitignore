@@ -11,3 +11,5 @@
 *.drawio.bkp
 *.~lock.*
 *.dbdiagram
+.vscode
+*.zip
