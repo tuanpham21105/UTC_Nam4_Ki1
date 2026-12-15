@@ -1,0 +1,620 @@
+\section{PHÂN TÍCH VÀ THIẾT KẾ CA KIỂM THỬ}
+
+\subsection{Phân tích và thiết kế ca kiểm thử cho giao diện màn hình UI (Selenium WebDriver - Suite QA29)}
+
+Căn cứ vào kế hoạch kiểm thử đã được xác định tại Chương 5, bộ kiểm thử tự động giao diện (UI Automation Testing) của phân hệ Giáo viên (Teacher Portal) bao gồm \textbf{51 ca kiểm thử chuyên sâu (Suite QA29 từ \texttt{QA29-001} đến \texttt{QA29-051})}. Bộ ca kiểm thử này được triển khai bằng Selenium WebDriver chạy trên môi trường Google Chrome Headless, tích hợp cơ chế đồng bộ dữ liệu Explicit Wait và đối soát dữ liệu đa tầng (UI Readback kết hợp API Assertion).
+
+Toàn bộ 51 ca kiểm thử được phân rã khoa học vào 5 cụm màn hình và chức năng nghiệp vụ trọng yếu của hệ thống EnglishHub:
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{Màn hình Xác thực, Quản lý tài khoản, Hồ sơ và Cài đặt} (Authentication, Profile \& Settings - 9 ca kiểm thử).
+    \item \textbf{Màn hình Quản lý Lớp học và Học viên} (Classroom \& Roster Management - 8 ca kiểm thử).
+    \item \textbf{Màn hình Quản lý và Tổ chức bài tập 4 kỹ năng} (Assignment Management \& Authoring - 19 ca kiểm thử).
+    \item \textbf{Màn hình Chấm bài và Hỗ trợ chấm bằng Trí tuệ nhân tạo} (Grading \& AI Assistance - 12 ca kiểm thử).
+    \item \textbf{Màn hình Sổ điểm và Báo cáo xuất dữ liệu} (Gradebook \& Data Export - 3 ca kiểm thử).
+\end{enumerate}
+
+\subsubsection{Màn hình Xác thực, Quản lý tài khoản, Hồ sơ và Cài đặt (Authentication, Profile \& Settings)}
+
+\paragraph{Mô tả đối tượng và luồng thao tác nghiệp vụ}
+Cụm màn hình này chịu trách nhiệm kiểm soát toàn bộ vòng đời phiên làm việc và định danh của Giáo viên:
+\begin{itemize}
+    \item \textbf{Form Đăng nhập (\texttt{/login}):} Gồm trường nhập Tài khoản (Email/Username), Mật khẩu (Password), nút bấm [Đăng nhập] và tab chuyển đổi vai trò (Role Selector nếu giao diện hỗ trợ).
+    \item \textbf{Trang Dashboard đích (\texttt{/teacher/dashboard}):} Màn hình tiếp nhận sau khi xác thực thành công, hiển thị các khối thông tin tổng quan và thanh điều hướng bên (Sidebar).
+    \item \textbf{Form Hồ sơ cá nhân (\texttt{/teacher/profile}):} Hiển thị họ tên, trường Email được khóa ở chế độ chỉ đọc (Read-only attribute) nhằm bảo vệ định danh tài khoản, trường Số điện thoại cho phép chỉnh sửa và nút [Lưu thay đổi].
+    \item \textbf{Form Bảo mật \& Mật khẩu (\texttt{/teacher/settings} hoặc Security Modal):} Tiếp nhận Mật khẩu hiện tại, Mật khẩu mới và Mật khẩu xác nhận; kiểm soát quy tắc trùng khớp.
+    \item \textbf{Khu vực Cài đặt hệ thống (\texttt{/teacher/settings}):} Các tùy chọn cấu hình giao diện (Dark/Light mode) và Tùy chọn thông báo (Email/Push notifications toggle).
+    \item \textbf{Nút bấm [Đăng xuất] trên Sidebar:} Kích hoạt quy trình hủy phiên làm việc, xóa toàn bộ JSON Web Token (\texttt{eh\_access\_token}, \texttt{eh\_refresh\_token}) lưu trữ tại LocalStorage/Cookies của trình duyệt và điều hướng cưỡng bức về route \texttt{/login}.
+\end{itemize}
+
+\paragraph{Phân tích Test Viewpoint}
+\begin{itemize}
+    \item \textbf{Khía cạnh Hiển thị (Display Viewpoint):}
+    \begin{itemize}
+        \item Xác nhận trang đích sau đăng nhập đúng route \texttt{/teacher/dashboard}.
+        \item Xác nhận trường Email trên trang Profile mang thuộc tính \texttt{readonly} hoặc \texttt{disabled}, không cho phép can thiệp con trỏ chuột để chỉnh sửa văn bản.
+        \item Xác nhận form Đăng xuất chuyển hướng người dùng về đúng trang \texttt{/login}.
+    \end{itemize}
+    \item \textbf{Khía cạnh Dữ liệu \& Tính toàn vẹn (Data Integrity):}
+    \begin{itemize}
+        \item Cập nhật số điện thoại mới phải được ghi nhận xuống cơ sở dữ liệu (xác minh qua gọi API \texttt{GET /users/me}).
+        \item Khi người dùng điều hướng qua các trang khác (Dashboard) rồi quay lại Profile, số điện thoại mới vẫn phải được hiển thị kiên định.
+        \item Sau khi kiểm thử cập nhật, kịch bản phải thực thi cơ chế phục hồi (Teardown / Finally block) để trả số điện thoại và mật khẩu về giá trị ban đầu, không làm ô nhiễm môi trường chạy cho các ca sau.
+    \end{itemize}
+    \item \textbf{Khía cạnh Xử lý ngoại lệ \& Bảo mật (Exception \& Security):}
+    \begin{itemize}
+        \item Nhập mật khẩu xác nhận không khớp với mật khẩu mới: Hệ thống phải hiển thị thông báo lỗi màu đỏ và từ chối cập nhật.
+        \item Kiểm tra thu hồi Token: Sau khi bấm Đăng xuất, biến \texttt{eh\_access\_token} trong \texttt{window.localStorage} bắt buộc phải chuyển về \texttt{null} hoặc chuỗi rỗng; nếu token vẫn tồn tại thì phiên làm việc bị coi là có lỗ hổng bảo mật.
+    \end{itemize}
+\end{itemize}
+
+\paragraph{Bảng quyết định kiểm soát Đổi mật khẩu và Đăng xuất}
+
+\begin{table}[H]
+\centering
+\caption{Bảng quyết định kiểm thử luồng Đổi mật khẩu}
+\label{tab:decision_password}
+\begin{tabularx}{\textwidth}{X c c c}
+\toprule
+\textbf{Điều kiện kiểm thử} & \textbf{Quy tắc 1 (Hợp lệ)} & \textbf{Quy tắc 2 (Sai xác nhận)} & \textbf{Quy tắc 3 (Trống MK mới)} \\
+\midrule
+Nhập đúng Mật khẩu hiện tại? & Có & Có & Có \\
+Mật khẩu mới hợp lệ (đủ độ dài)? & Có & Có & Không \\
+Mật khẩu xác nhận khớp Mật khẩu mới? & \textbf{Có} & \textbf{Không} & Không \\
+\midrule
+\textbf{Hành vi kỳ vọng của hệ thống} & & & \\
+Hiển thị thông báo thành công & \textbf{X} & & \\
+Cho phép đăng nhập bằng mật khẩu mới & \textbf{X} & & \\
+Hiển thị lỗi: Mật khẩu xác nhận không khớp & & \textbf{X} & \\
+Từ chối gửi yêu cầu đổi mật khẩu & & \textbf{X} & \textbf{X} \\
+\midrule
+Ca kiểm thử tương ứng & \texttt{QA29-044} & \texttt{QA29-043} & Bổ sung \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Thiết kế ma trận Test Case chi tiết cho Nhóm màn hình 1 (9 ca kiểm thử)}
+
+\begin{xltabular}{\textwidth}{c p{3.5cm} p{4.5cm} p{3.5cm} p{3.2cm}}
+\caption{Ma trận ca kiểm thử giao diện - Màn hình Xác thực, Profile \& Cài đặt} \label{tab:ui_suite_1} \\
+\toprule
+\textbf{Mã Ca} & \textbf{Tên Ca Kiểm Thử} & \textbf{Các Bước Thực Hiện Chi Tiết} & \textbf{Kết Quả Mong Đợi} & \textbf{Đánh Giá \& Minh Chứng} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\textbf{QA29-001} & \textbf{Đăng nhập Giáo viên và xác nhận vai trò} & Mở URL gốc $\rightarrow$ nhập tài khoản Giáo viên (chọn tab nếu UI có tab) $\rightarrow$ đăng nhập $\rightarrow$ kiểm tra dashboard và role. & Dashboard /teacher/dashboard; role teacher. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-001.png} \\ \hline
+\textbf{QA29-041} & \textbf{Hồ sơ đúng tài khoản QA và email chỉ đọc} & Đăng nhập giáo viên QA riêng $\rightarrow$ mở hồ sơ $\rightarrow$ đối chiếu email với API users/me $\rightarrow$ kiểm tra email chỉ đọc. & Email khớp API users/me và readonly. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-041.png} \\ \hline
+\textbf{QA29-042} & \textbf{Sửa số điện thoại hồ sơ, mở lại qua menu và khôi phục} & Đăng nhập giáo viên QA riêng $\rightarrow$ mở hồ sơ $\rightarrow$ đổi điện thoại $\rightarrow$ lưu $\rightarrow$ đọc lại API $\rightarrow$ vào Dashboard bằng menu $\rightarrow$ mở lại form bằng menu, kiểm tra số đã lưu $\rightarrow$ khôi phục số cũ. & UI/API lưu đúng, khôi phục số cũ bằng API trong finally. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-042.png} \\ \hline
+\textbf{QA29-043} & \textbf{Từ chối xác nhận mật khẩu không khớp} & Đăng nhập giáo viên QA riêng $\rightarrow$ mở Bảo mật \& Mật khẩu $\rightarrow$ nhập mật khẩu hiện tại/mới/xác nhận không khớp $\rightarrow$ kiểm tra thông báo từ chối. & Thông báo không khớp, không đổi mật khẩu. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-043.png} \\ \hline
+\textbf{QA29-044} & \textbf{Đổi mật khẩu tài khoản QA riêng và đăng nhập lại} & Đăng nhập giáo viên QA riêng $\rightarrow$ mở Bảo mật \& Mật khẩu $\rightarrow$ nhập mật khẩu hiện tại/mới/xác nhận khớp nhau $\rightarrow$ lưu $\rightarrow$ kiểm tra đăng nhập bằng mật khẩu mới $\rightarrow$ khôi phục mật khẩu gốc. & Mật khẩu mới login được; khôi phục mật khẩu gốc trong finally. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-044.png} \\ \hline
+\textbf{QA29-045} & \textbf{Tùy chọn thông báo lưu qua reload} & Đăng nhập giáo viên QA riêng $\rightarrow$ mở Cài đặt $\rightarrow$ tab notifications $\rightarrow$ đổi tùy chọn $\rightarrow$ lưu $\rightarrow$ reload $\rightarrow$ kiểm tra $\rightarrow$ khôi phục giá trị cũ; tab chưa có thì Blocked. & Toggle được lưu; nếu tab không có trên staging ghi Blocked. & \textbf{Blocked} (BLOCKED)\newline \textit{Minh chứng:} \texttt{QA29-045.png} \\ \hline
+\textbf{QA29-046} & \textbf{Tùy chọn giao diện lưu qua reload} & Đăng nhập giáo viên QA riêng $\rightarrow$ mở Cài đặt $\rightarrow$ tab preferences $\rightarrow$ đổi tùy chọn $\rightarrow$ lưu $\rightarrow$ reload $\rightarrow$ kiểm tra $\rightarrow$ khôi phục giá trị cũ; tab chưa có thì Blocked. & Toggle được lưu và khôi phục; tab chưa có ghi Blocked. & \textbf{Blocked} (BLOCKED)\newline \textit{Minh chứng:} \texttt{QA29-046.png} \\ \hline
+\textbf{QA29-047} & \textbf{Đăng xuất về login và xóa token frontend} & Đăng nhập giáo viên $\rightarrow$ bấm control Đăng xuất trên sidebar $\rightarrow$ kiểm tra form login và token frontend đã xóa; không kiểm thử logout TopBar trong case này. & Form login hiển thị; eh\_access\_token bị xóa. & \textbf{Fail} (PRODUCT\_CANDIDATE)\newline \textit{Minh chứng:} \texttt{QA29-047.png} \\ \hline
+\textbf{QA29-051} & \textbf{Sửa điện thoại ở Cài đặt, mở lại qua menu và khôi phục} & Đăng nhập giáo viên QA riêng $\rightarrow$ mở Cài đặt $\rightarrow$ đổi điện thoại $\rightarrow$ lưu $\rightarrow$ đọc lại API $\rightarrow$ vào Dashboard bằng menu $\rightarrow$ mở lại form bằng menu, kiểm tra số đã lưu $\rightarrow$ khôi phục số cũ. & API và form cài đặt lưu đúng trên tài khoản QA riêng. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-051.png} \\
+\end{xltabular}
+
+\subsubsection{Màn hình Quản lý Lớp học và Học viên (Classroom \& Roster Management)}
+
+\paragraph{Mô tả đối tượng và luồng thao tác nghiệp vụ}
+Phân hệ Quản lý Lớp học là trung tâm điều phối hoạt động giảng dạy của Giáo viên:
+\begin{itemize}
+    \item \textbf{Danh sách Lớp học (\texttt{/teacher/classes}):} Hiển thị danh sách các lớp học mà giáo viên đang phụ trách. Đi kèm thanh tìm kiếm (Search Box) cho phép tra cứu lớp theo tên lớp.
+    \item \textbf{Sổ điểm và Roster học viên (\texttt{/teacher/classes/\{classId\}}):} Bảng tổng hợp học viên của lớp. Có thanh tìm kiếm học viên, bộ lọc trạng thái nộp bài (Đã nộp bài / Chưa nộp bài).
+    \item \textbf{Drawer Chi tiết Học viên:} Khi click vào một học viên trong sổ điểm, một thanh trượt (Drawer) mở ra từ cạnh phải hiển thị chi tiết điểm và tiến độ học tập của học viên đó ở cả 4 kỹ năng (Writing, Speaking, Reading, Listening).
+    \item \textbf{Tab Phân tích 4 kỹ năng \& AI Insights:} Màn hình trực quan hóa năng lực học tập của lớp học qua biểu đồ và 4 thẻ phân tích kỹ năng độc lập.
+    \item \textbf{Tab Lộ trình / Buổi học (\texttt{Curriculum \& Sessions}):} Quản lý giáo trình và lịch trình các buổi học của lớp.
+\end{itemize}
+
+\paragraph{Phân tích Test Viewpoint}
+\begin{itemize}
+    \item \textbf{Khía cạnh Tìm kiếm \& Lọc (Search \& Filtering):}
+    \begin{itemize}
+        \item Tìm kiếm lớp chính xác: Nhập tên lớp mẫu QA $\rightarrow$ Trả về đúng 1 thẻ lớp học.
+        \item Tìm kiếm chuỗi không tồn tại: Nhập \texttt{QA-Nonexistent-Class-XYZ} $\rightarrow$ Trả về danh sách rỗng, hiển thị thông báo "Không tìm thấy lớp học".
+        \item Xóa từ khóa tìm kiếm: Danh sách lớp học ban đầu phải được khôi phục đầy đủ.
+        \item Lọc học viên theo trạng thái nộp: Chọn "Đã nộp bài" phải thấy học viên QA; chuyển sang "Chưa nộp bài" thì học viên QA phải biến mất khỏi danh sách hiển thị.
+    \end{itemize}
+    \item \textbf{Khía cạnh Toàn vẹn dữ liệu \& Phân quyền bảo mật (Data Isolation / IDOR):}
+    \begin{itemize}
+        \item Đối chiếu số lượng học viên: Số lượng hàng hiển thị trên UI Roster phải khớp chính xác 100\% với tổng số phần tử trả về từ API Backend \texttt{GET /classes/\{classId\}/members}.
+        \item Cô lập dữ liệu lớp học: Tài khoản Giáo viên A phụ trách lớp 120 không được phép xem thông tin lớp 126 thuộc quyền sở hữu của Giáo viên B. Nếu cố tình truy cập trực tiếp bằng URL, hệ thống phải chặn và trả về lỗi 403 Forbidden hoặc điều hướng an toàn, không được làm lộ tiêu đề hay dữ liệu học viên ngoài quyền.
+    \end{itemize}
+\end{itemize}
+
+\paragraph{Bảng quyết định kiểm soát quyền truy cập Lớp học (Data Isolation)}
+
+\begin{table}[H]
+\centering
+\caption{Bảng quyết định phân quyền truy cập tài nguyên Lớp học}
+\label{tab:decision_class_access}
+\begin{tabularx}{\textwidth}{p{3.5cm} p{3.5cm} c X c}
+\toprule
+\textbf{Tác nhân (Actor)} & \textbf{Tài nguyên truy vấn} & \textbf{API kỳ vọng} & \textbf{Kết quả UI kỳ vọng} & \textbf{Đánh giá} \\
+\midrule
+\textbf{Giáo viên chủ nhiệm} & Lớp do mình phụ trách & \texttt{200 OK} & Hiển thị đầy đủ thông tin lớp, sổ điểm và học viên & Pass \\
+\textbf{Giáo viên ngoài quyền} & Lớp của giáo viên khác & \texttt{403} / \texttt{404} & Báo lỗi không có quyền, không hiển thị tên lớp hay học viên & Vi phạm (\texttt{QA29-039}) \\
+\textbf{Học viên} & Route \texttt{/teacher/classes} & \texttt{403 Forbidden} & Route Guard chặn và chuyển hướng về trang học viên & Pass \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Thiết kế ma trận Test Case chi tiết cho Nhóm màn hình 2 (8 ca kiểm thử)}
+
+\begin{xltabular}{\textwidth}{c p{3.5cm} p{4.5cm} p{3.5cm} p{3.2cm}}
+\caption{Ma trận ca kiểm thử giao diện - Màn hình Quản lý Lớp học \& Học viên} \label{tab:ui_suite_2} \\
+\toprule
+\textbf{Mã Ca} & \textbf{Tên Ca Kiểm Thử} & \textbf{Các Bước Thực Hiện Chi Tiết} & \textbf{Kết Quả Mong Đợi} & \textbf{Đánh Giá \& Minh Chứng} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\textbf{QA29-002} & \textbf{Danh sách lớp: tìm kiếm đúng lớp và không có kết quả} & Mở Lớp học $\rightarrow$ tìm tên lớp QA $\rightarrow$ tìm chuỗi không tồn tại $\rightarrow$ tìm lại lớp QA. & Một lớp đúng tên; tìm chuỗi không tồn tại trả danh sách rỗng; xóa bộ lọc khôi phục kết quả. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-002.png} \\ \hline
+\textbf{QA29-003} & \textbf{Sổ điểm và báo cáo chi tiết học viên} & Mở lớp QA $\rightarrow$ Tiến độ \& Bảng điểm $\rightarrow$ tìm học viên QA $\rightarrow$ mở chi tiết $\rightarrow$ đóng. & Đúng học viên; sổ điểm và drawer có đủ Writing/Speaking/Reading/Listening; đóng được drawer. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-003.png} \\ \hline
+\textbf{QA29-004} & \textbf{Mở báo cáo phân tích bốn kỹ năng của lớp} & Mở lớp QA $\rightarrow$ chọn Phân tích 4KN \& AI Insights. & Hiển thị bốn thẻ phân tích kỹ năng. Case này không xác minh độ chính xác số liệu. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-004.png} \\ \hline
+\textbf{QA29-023} & \textbf{Lọc roster đã nộp/chưa nộp} & Mở bài Writing QA có bài nộp $\rightarrow$ lọc Đã nộp bài $\rightarrow$ tìm học viên QA $\rightarrow$ lọc Chưa nộp bài $\rightarrow$ kiểm tra học viên không xuất hiện. & Học viên QA xuất hiện đúng nhóm theo trạng thái nộp. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-023.png} \\ \hline
+\textbf{QA29-035} & \textbf{Đối chiếu số học viên với API} & Đọc members của lớp bằng API $\rightarrow$ mở chi tiết lớp $\rightarrow$ đối chiếu số học viên trên tab sổ điểm. & Số roster trên UI khớp API members. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-035.png} \\ \hline
+\textbf{QA29-036} & \textbf{Tìm học viên không tồn tại và khôi phục} & Mở sổ điểm lớp QA $\rightarrow$ tìm tên không tồn tại $\rightarrow$ kiểm tra danh sách rỗng $\rightarrow$ tìm lại học viên QA $\rightarrow$ kiểm tra có kết quả. & Không có học viên phù hợp; tìm lại QA thì có kết quả. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-036.png} \\ \hline
+\textbf{QA29-039} & \textbf{Teacher không phụ trách không đọc được lớp QA ngoài quyền} & Đăng nhập giáo viên chính $\rightarrow$ xác minh danh tính API và chủ lớp bằng admin $\rightarrow$ gọi API lớp bằng token giáo viên chính $\rightarrow$ luôn mở URL lớp ngoài quyền $\rightarrow$ ghi riêng kết quả API/UI và kiểm tra không lộ tên lớp/bài QA. & Xác minh giáo viên gọi API khác chủ lớp; API trả 403/404; UI từ chối và không lộ tên lớp/bài QA. Ghi riêng bằng chứng API/UI, không dừng trước UI khi API cho đọc. & \textbf{Fail} (ENVIRONMENT\_REVIEW)\newline \textit{Minh chứng:} \texttt{QA29-039.png} \\ \hline
+\textbf{QA29-050} & \textbf{Mở lộ trình/buổi học của lớp} & Mở lớp QA $\rightarrow$ chọn Lộ trình $\rightarrow$ kiểm tra vùng nội dung buổi học/lộ trình xuất hiện. & Tab lộ trình hiển thị đúng lớp QA. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-050.png} \\
+\end{xltabular}
+
+\subsubsection{Màn hình Quản lý và Tổ chức bài tập 4 kỹ năng (Assignment Management \& Authoring)}
+
+\paragraph{Mô tả đối tượng và luồng thao tác nghiệp vụ}
+Phân hệ Quản lý bài tập là công cụ cốt lõi giúp giáo viên biên soạn, cấu hình và phân phối đề thi cho cả 4 kỹ năng ngôn ngữ:
+\begin{itemize}
+    \item \textbf{Form Tạo bài tập mới (\texttt{/teacher/assignments/create}):}
+    \begin{itemize}
+        \item Dropdown chọn Lớp học mục tiêu.
+        \item Dropdown chọn Module kỹ năng: \texttt{WRITING}, \texttt{SPEAKING}, \texttt{READING}, \texttt{LISTENING}.
+        \item Ô Textbox nhập Tiêu đề bài tập (\texttt{Title}).
+        \item Trình soạn thảo Rich Text nhập Mô tả và Đề bài (\texttt{Instructions} / \texttt{Prompt} / \texttt{Passage} / \texttt{Transcript}).
+        \item Bộ chọn thời gian: Thời điểm mở bài (\texttt{openAt}) và Thời hạn nộp bài (\texttt{closeAt}).
+        \item Nút bấm chức năng: [Lưu nháp] (Save Draft), [Xuất bản] (Publish), [Xem trước] (Preview), [Hủy bỏ] (Cancel).
+    \end{itemize}
+    \item \textbf{Chế độ Xem thử (Preview Modal / Drawer):} Mô phỏng trực quan giao diện làm bài của học viên tương ứng với từng kỹ năng:
+    \begin{itemize}
+        \item Writing Preview: Hiển thị đề bài và khung soạn thảo bài làm của học viên.
+        \item Speaking Preview: Hiển thị thẻ gợi ý chủ đề nói (Cue Card) và bộ đếm thời gian.
+        \item Reading Preview: Hiển thị đoạn văn đọc hiểu (Passage) kèm danh sách câu hỏi trắc nghiệm.
+        \item Listening Preview: Hiển thị trình phát âm thanh mẫu và hệ thống câu hỏi.
+    \end{itemize}
+    \item \textbf{Form Chỉnh sửa bài tập (\texttt{/teacher/assignments/\{id\}/edit}):} Cho phép cập nhật tiêu đề, nội dung câu hỏi, điều chỉnh gia hạn thời hạn nộp bài \texttt{closeAt} và chuyển trạng thái từ \texttt{DRAFT} sang \texttt{PUBLISHED}.
+\end{itemize}
+
+\paragraph{Phân tích Test Viewpoint và Kỹ thuật kiểm thử}
+\begin{itemize}
+    \item \textbf{Phân tích Ràng buộc thời gian (Boundary Value Analysis cho Lịch giao bài):}
+    \begin{itemize}
+        \item Quy tắc nghiệp vụ BR03: Thời hạn nộp bài $t_{close}$ bắt buộc phải diễn ra sau Thời điểm mở bài $t_{open}$ ($t_{close} > t_{open}$).
+        \item Vùng không hợp lệ: $t_{close} < t_{open} \rightarrow$ Hệ thống phải chặn ngay trên form, báo lỗi đỏ và không gửi request tạo bài lên Backend (\texttt{QA29-020}).
+        \item Vùng hợp lệ: $t_{close} = t_{open} + \Delta t$ với $\Delta t \ge 1\text{ ngày} \rightarrow$ Tạo bài thành công, API lưu đúng giá trị timestamp (\texttt{QA29-019}).
+    \end{itemize}
+    \item \textbf{Phân tích Tính kiên định dữ liệu của Chế độ Xem trước (Preview Mode):}
+    \begin{itemize}
+        \item Khi giáo viên đang soạn thảo nội dung dở dang và bấm [Xem trước], hệ thống mở modal preview. Khi bấm nút đóng modal preview, nội dung vừa nhập trên form soạn thảo chính phải được giữ nguyên vẹn 100\%, không bị xóa trắng hay khôi phục về trạng thái rỗng (\texttt{QA29-014} đến \texttt{QA29-017}).
+    \end{itemize}
+    \item \textbf{Phân tích Vòng đời trạng thái bài tập (State Transition):}
+    \begin{itemize}
+        \item $\text{Chưa tạo} \xrightarrow{\text{Lưu nháp}} \text{DRAFT}$ (Học viên chưa thấy bài tập, giáo viên tiếp tục chỉnh sửa được).
+        \item $\text{Chưa tạo} \xrightarrow{\text{Xuất bản}} \text{PUBLISHED / Open}$ (Học viên bắt đầu nhìn thấy và có quyền nộp bài).
+        \item $\text{DRAFT} \xrightarrow{\text{Chỉnh sửa \& Xuất bản}} \text{PUBLISHED}$.
+        \item $\text{PUBLISHED} \xrightarrow{\text{Đóng bài}} \text{CLOSED}$ (Khóa luồng nộp bài, chỉ cho phép chấm điểm).
+    \end{itemize}
+\end{itemize}
+
+\paragraph{Bảng chuyển trạng thái bài tập (State Transition Table)}
+
+\begin{table}[H]
+\centering
+\caption{Bảng chuyển đổi trạng thái của Bài tập}
+\label{tab:state_transition_assignment}
+\begin{tabularx}{\textwidth}{p{2.5cm} p{2.5cm} p{2.2cm} X c}
+\toprule
+\textbf{Ban đầu} & \textbf{Sự kiện} & \textbf{Kế tiếp} & \textbf{Hành vi hệ thống \& Đối soát} & \textbf{Mã Ca} \\
+\midrule
+Trống & [Lưu nháp] & \texttt{DRAFT} & Tạo bài tập, lưu vào CSDL; đọc lại form thấy trạng thái DRAFT. & \texttt{QA29-007} \\
+Trống & [Xuất bản] & \texttt{PUBLISHED} & Tạo bài tập; danh sách hiển thị nhãn Open; API trả PUBLISHED. & \texttt{QA29-008,011,012,013} \\
+\texttt{DRAFT} & [Xuất bản] & \texttt{PUBLISHED} & Cập nhật bản ghi; API readback xác nhận status chuyển sang PUBLISHED. & \texttt{QA29-018} \\
+\texttt{PUBLISHED} & [Đóng bài tập] & \texttt{CLOSED} & Khóa nộp bài; API trả status CLOSED (nếu thiếu nút trên UI $\rightarrow$ Blocked). & \texttt{QA29-021} \\
+Trống & [Hủy bỏ] & Không tạo & Quay lại danh sách bài tập; API xác nhận không sinh bản ghi bài mới. & \texttt{QA29-049} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Thiết kế ma trận Test Case chi tiết cho Nhóm màn hình 3 (19 ca kiểm thử)}
+
+\begin{xltabular}{\textwidth}{c p{3.5cm} p{4.5cm} p{3.5cm} p{3.2cm}}
+\caption{Ma trận ca kiểm thử giao diện - Màn hình Quản lý \& Giao bài tập 4 kỹ năng} \label{tab:ui_suite_3} \\
+\toprule
+\textbf{Mã Ca} & \textbf{Tên Ca Kiểm Thử} & \textbf{Các Bước Thực Hiện Chi Tiết} & \textbf{Kết Quả Mong Đợi} & \textbf{Đánh Giá \& Minh Chứng} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\textbf{QA29-005} & \textbf{Tìm bài tập và mở chi tiết} & Mở Bài tập $\rightarrow$ tìm tiêu đề bài QA $\rightarrow$ chờ đúng bài mẫu xuất hiện (giới hạn chờ dữ liệu riêng) $\rightarrow$ mở chi tiết. & Trang chi tiết hiển thị đúng tiêu đề được chọn. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-005.png} \\ \hline
+\textbf{QA29-006} & \textbf{Giao bài: từ chối tiêu đề trống} & Mở Giao bài tập mới $\rightarrow$ chọn lớp QA $\rightarrow$ để trống tiêu đề $\rightarrow$ Giao bài tập. & Báo Title cannot be empty; vẫn ở form tạo bài. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-006.png} \\ \hline
+\textbf{QA29-007} & \textbf{Giao bài Writing: lưu nháp và kiểm tra dữ liệu đã lưu} & Mở Giao bài mới $\rightarrow$ chọn lớp QA $\rightarrow$ nhập tiêu đề/nội dung Writing và lịch mở/hạn nộp $\rightarrow$ lưu $\rightarrow$ tìm lại bài $\rightarrow$ mở chi tiết $\rightarrow$ chỉnh sửa. & Đúng tiêu đề, trạng thái DRAFT và nội dung module Writing khi đọc lại từ server. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-007.png} \\ \hline
+\textbf{QA29-008} & \textbf{Giao bài Writing: xuất bản và kiểm tra dữ liệu đã lưu} & Mở Giao bài mới $\rightarrow$ chọn lớp QA $\rightarrow$ nhập tiêu đề/nội dung Writing và lịch mở/hạn nộp $\rightarrow$ lưu $\rightarrow$ tìm lại bài $\rightarrow$ mở chi tiết $\rightarrow$ chỉnh sửa. & Đúng tiêu đề, trạng thái Open và nội dung module Writing khi đọc lại từ server. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-008.png} \\ \hline
+\textbf{QA29-011} & \textbf{Giao bài Speaking và đọc lại nội dung/kỹ năng} & Mở Giao bài mới $\rightarrow$ chọn lớp QA và SPEAKING $\rightarrow$ nhập nội dung hợp lệ $\rightarrow$ xuất bản $\rightarrow$ tìm lại bài $\rightarrow$ kiểm tra API và form chỉnh sửa. & PUBLISHED, module SPEAKING, instructions và form edit đọc lại đúng. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-011.png} \\ \hline
+\textbf{QA29-012} & \textbf{Giao bài Reading và đọc lại nội dung/kỹ năng} & Mở Giao bài mới $\rightarrow$ chọn lớp QA và READING $\rightarrow$ nhập nội dung hợp lệ, câu hỏi và đáp án $\rightarrow$ xuất bản $\rightarrow$ tìm lại bài $\rightarrow$ kiểm tra API và form chỉnh sửa. & PUBLISHED, module READING và instructions đúng. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-012.png} \\ \hline
+\textbf{QA29-013} & \textbf{Giao bài Listening và đọc lại nội dung/kỹ năng} & Mở Giao bài mới $\rightarrow$ chọn lớp QA và LISTENING $\rightarrow$ nhập nội dung hợp lệ, câu hỏi và đáp án $\rightarrow$ xuất bản $\rightarrow$ tìm lại bài $\rightarrow$ kiểm tra API và form chỉnh sửa. & PUBLISHED, module LISTENING và transcript đúng. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-013.png} \\ \hline
+\textbf{QA29-014} & \textbf{Xem thử Writing, đóng và giữ nội dung editor} & Mở Giao bài mới $\rightarrow$ chọn WRITING $\rightarrow$ nhập nội dung đánh dấu QA $\rightarrow$ xem thử giao diện học viên $\rightarrow$ kiểm tra modal $\rightarrow$ đóng $\rightarrow$ kiểm tra nội dung editor còn nguyên. & Modal có nội dung vừa nhập; đóng không mất nội dung. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-014.png} \\ \hline
+\textbf{QA29-015} & \textbf{Xem thử Speaking, đóng và giữ nội dung editor} & Mở Giao bài mới $\rightarrow$ chọn SPEAKING $\rightarrow$ nhập nội dung đánh dấu QA $\rightarrow$ xem thử giao diện học viên $\rightarrow$ kiểm tra modal $\rightarrow$ đóng $\rightarrow$ kiểm tra nội dung editor còn nguyên. & Modal hiển thị cue card đúng. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-015.png} \\ \hline
+\textbf{QA29-016} & \textbf{Xem thử Reading, đóng và giữ nội dung editor} & Mở Giao bài mới $\rightarrow$ chọn READING $\rightarrow$ nhập nội dung đánh dấu QA $\rightarrow$ xem thử giao diện học viên $\rightarrow$ kiểm tra modal $\rightarrow$ đóng $\rightarrow$ kiểm tra nội dung editor còn nguyên. & Modal hiển thị passage đúng. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-016.png} \\ \hline
+\textbf{QA29-017} & \textbf{Xem thử Listening, đóng và giữ nội dung editor} & Mở Giao bài mới $\rightarrow$ chọn LISTENING $\rightarrow$ nhập nội dung đánh dấu QA $\rightarrow$ xem thử giao diện học viên $\rightarrow$ kiểm tra modal $\rightarrow$ đóng $\rightarrow$ kiểm tra nội dung editor còn nguyên. & Modal hiển thị tiêu đề audio; đóng modal giữ nguyên transcript trong editor. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-017.png} \\ \hline
+\textbf{QA29-018} & \textbf{Sửa tiêu đề/nội dung Writing và xuất bản} & Mở bài Writing nháp QA riêng $\rightarrow$ chỉnh sửa tiêu đề/nội dung $\rightarrow$ xuất bản $\rightarrow$ mở chi tiết $\rightarrow$ đối chiếu dữ liệu API. & API readback và trang chi tiết đúng tiêu đề, instructions, PUBLISHED. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-018.png} \\ \hline
+\textbf{QA29-019} & \textbf{Sửa hạn nộp và đối chiếu API} & Mở chỉnh sửa bài QA riêng $\rightarrow$ đặt hạn nộp hợp lệ mới $\rightarrow$ lưu $\rightarrow$ đối chiếu closeAt từ API. & closeAt API bằng giá trị đã nhập trên UI. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-019.png} \\ \hline
+\textbf{QA29-020} & \textbf{Không tạo bài khi hạn nộp trước thời gian mở} & Mở form tạo bài QA $\rightarrow$ nhập tiêu đề/nội dung $\rightarrow$ đặt hạn nộp trước ngày mở $\rightarrow$ giao bài $\rightarrow$ kiểm tra lỗi và API không có bài mới. & Ở lại form, báo lỗi, không tạo assignment. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-020.png} \\ \hline
+\textbf{QA29-021} & \textbf{Đóng bài tập từ UI} & Mở chi tiết bài QA riêng $\rightarrow$ Đóng bài tập $\rightarrow$ xác nhận nếu có $\rightarrow$ chờ API trả CLOSED. & API status CLOSED; nếu UI chưa có control thì Blocked. & \textbf{Blocked} (BLOCKED)\newline \textit{Minh chứng:} \texttt{QA29-021.png} \\ \hline
+\textbf{QA29-022} & \textbf{Lọc danh sách bài theo kỹ năng Writing} & Mở quản lý bài tập $\rightarrow$ chọn bộ lọc Writing $\rightarrow$ chờ card tải xong $\rightarrow$ kiểm tra kỹ năng của mọi card hiển thị. & Các card hiển thị đều thuộc Writing. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-022.png} \\ \hline
+\textbf{QA29-040} & \textbf{Teacher không phụ trách không đọc được assignment QA ngoài quyền} & Đăng nhập giáo viên chính $\rightarrow$ truy cập URL bài tập của giáo viên khác đã tạo riêng $\rightarrow$ kiểm tra thông báo từ chối/không tìm thấy và không lộ tiêu đề ngoài quyền. & Không lộ tiêu đề assignment, UI từ chối. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-040.png} \\ \hline
+\textbf{QA29-048} & \textbf{Ngân hàng đề / modal giao nhanh} & Mở quản lý bài tập $\rightarrow$ Ngân hàng đề $\rightarrow$ chọn Giao đề $\rightarrow$ kiểm tra modal giao nhanh hiển thị; không xác nhận tạo bài. & Điều hướng tới ngân hàng đề và mở modal; menu chưa có ghi Blocked. & \textbf{Fail} (NEEDS\_REVIEW)\newline \textit{Minh chứng:} \texttt{QA29-048.png} \\ \hline
+\textbf{QA29-049} & \textbf{Hủy tạo bài không sinh assignment} & Mở form giao bài $\rightarrow$ nhập tiêu đề QA duy nhất $\rightarrow$ Hủy bỏ $\rightarrow$ kiểm tra quay lại danh sách và API không sinh bài mới. & Về danh sách; API không có bài mang tiêu đề QA vừa nhập. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-049.png} \\
+\end{xltabular}
+
+\subsubsection{Màn hình Chấm bài và Hỗ trợ chấm bằng Trí tuệ nhân tạo (Grading \& AI Assistance)}
+
+\paragraph{Mô tả đối tượng và luồng thao tác nghiệp vụ}
+Màn hình Chấm bài (\texttt{/teacher/assignments/\{assignmentId\}/submissions/\{studentId\}}) là module nghiệp vụ quan trọng nhất của phân hệ Giáo viên:
+\begin{itemize}
+    \item \textbf{Khu vực hiển thị bài làm của học viên:}
+    \begin{itemize}
+        \item Đối với kỹ năng Writing: Hiển thị văn bản bài luận, số lượng từ, thời gian nộp bài.
+        \item Đối với kỹ năng Speaking: Trình phát âm thanh (Audio Player) kèm sóng âm, cho phép nghe trực tiếp bản thu âm của học viên (tệp WAV mẫu).
+        \item Đối với kỹ năng Reading / Listening: Hiển thị đáp án học viên chọn so với đáp án đúng của hệ thống.
+    \end{itemize}
+    \item \textbf{Khu vực Editor chấm điểm:}
+    \begin{itemize}
+        \item Ô Textbox nhập Điểm số chính thức (\texttt{finalScore}), áp dụng thang điểm 10 tiêu chuẩn.
+        \item Ô Textarea nhập Nhận xét chính thức (\texttt{finalFeedback}): Hỗ trợ bộ gõ tiếng Việt Unicode có dấu, văn bản dài nhiều đoạn, ký tự đặc biệt.
+        \item Nút bấm chức năng: [Lưu nháp điểm], [Lưu \& Gửi điểm] (Save \& Publish Grade).
+    \end{itemize}
+    \item \textbf{Khu vực Trợ lý AI (AI Grading Assistant):}
+    \begin{itemize}
+        \item Nút [Yêu cầu AI chấm điểm / Gợi ý]: Gửi bài làm sang dịch vụ Trí tuệ nhân tạo để phân tích ngữ pháp, từ vựng và tự động đề xuất điểm số (\texttt{suggestedScore}) cùng đoạn nhận xét chi tiết (\texttt{aiFeedback}).
+    \end{itemize}
+\end{itemize}
+
+\paragraph{Phân tích Test Viewpoint và Kỹ thuật Phân vùng tương đương (EP) \& Giá trị biên (BVA)}
+
+\begin{table}[H]
+\centering
+\caption{Bảng phân vùng tương đương cho ô Điểm số (Thang điểm 10)}
+\label{tab:ep_grading_score}
+\begin{tabularx}{\textwidth}{c p{4.5cm} c X c}
+\toprule
+\textbf{Mã Vùng} & \textbf{Phân vùng tương đương} & \textbf{Giá trị đại diện} & \textbf{Kết quả kỳ vọng} & \textbf{Mã Ca} \\
+\midrule
+\textbf{EP1} & Điểm số hợp lệ $[0, 10]$ & $0, 4.5, 7, 10$ & Chấp nhận, lưu CSDL và đọc lại chính xác. & \texttt{QA29-010,024,025,028} \\
+\textbf{EP2} & Điểm âm ngoài biên ($< 0$) & $-1, -0.5$ & Từ chối, báo lỗi; điểm API không đổi. & \texttt{QA29-026} \\
+\textbf{EP3} & Điểm vượt trần ($> 10$) & $11, 10.5$ & Từ chối, báo lỗi; giữ nguyên editor. & \texttt{QA29-009} \\
+\textbf{EP4} & Điểm để trống & \texttt{""} (Rỗng) & Từ chối lưu; giữ nguyên dữ liệu API. & \texttt{QA29-027} \\
+\textbf{EP5} & Ký tự phi số & \texttt{abc}, \texttt{@\#\$\%} & Ngăn nhập ký tự chữ hoặc báo lỗi định dạng. & Bổ sung \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Phân tích Giá trị biên (BVA) cho ô Điểm số thang 10}
+\label{tab:bva_grading_score}
+\begin{tabularx}{\textwidth}{c p{3.5cm} X c}
+\toprule
+\textbf{Điểm biên} & \textbf{Ý nghĩa kỹ thuật} & \textbf{Phép kiểm tra chi tiết} & \textbf{Trạng thái thực tế} \\
+\midrule
+$-1$ & Ngoài biên dưới & Nhập $-1 \rightarrow$ Bấm lưu $\rightarrow$ Báo lỗi, API giữ nguyên điểm cũ. & \texttt{QA29-026} (Pass) \\
+$0$ & \textbf{Biên dưới tối thiểu} & Nhập $0 \rightarrow$ Bấm lưu $\rightarrow$ Mở lại kiểm tra ô điểm $=0$ và API $=0$. & \texttt{QA29-024} (Pass) \\
+$4.5$ & Số thập phân hợp lệ & Sửa điểm thành $4.5 \rightarrow$ Lưu và mở lại kiểm tra hiển thị đúng $4.5$. & \texttt{QA29-028} (Pass) \\
+$10$ & \textbf{Biên trên tối đa} & Nhập $10 \rightarrow$ Bấm lưu $\rightarrow$ Mở lại kiểm tra ô điểm $=10$ và API $=10$. & \texttt{QA29-025} (Pass) \\
+$11$ & Ngoài biên trên & Nhập $11 \rightarrow$ Bấm lưu $\rightarrow$ Báo lỗi điểm ngoài thang, giữ editor. & \texttt{QA29-009} (Pass) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Bảng quyết định kiểm soát luồng Lưu điểm và Xử lý Trợ lý AI}
+
+\begin{table}[H]
+\centering
+\caption{Bảng quyết định kiểm thử luồng Chấm bài \& Tích hợp AI}
+\label{tab:decision_grading_ai}
+\begin{tabularx}{\textwidth}{X c c c}
+\toprule
+\textbf{Điều kiện kiểm thử} & \textbf{Quy tắc 1 (Chấm chuẩn)} & \textbf{Quy tắc 2 (Ngoài biên)} & \textbf{Quy tắc 3 (AI lỗi 403)} \\
+\midrule
+Điểm số nhập hợp lệ $[0, 10]$? & Có & Không & Có \\
+Nhận xét có nội dung? & Có & Có & Có \\
+Dịch vụ AI hoạt động bình thường? & Không kích hoạt AI & Không kích hoạt AI & Bị lỗi HTTP 403 Forbidden \\
+\midrule
+\textbf{Hành vi kỳ vọng của hệ thống} & & & \\
+Gửi request lưu điểm thành công & \textbf{X} & & \textbf{X} (Chấm thủ công) \\
+Mở lại hiển thị đúng điểm và nhận xét & \textbf{X} (Lỗi \texttt{QA29-010}) & & \textbf{X} \\
+Hiển thị cảnh báo lỗi dữ liệu điểm & & \textbf{X} & \\
+Hiển thị thông báo AI không khả dụng & & & \textbf{X} (\texttt{QA29-033}) \\
+\midrule
+Ca kiểm thử tương ứng & \texttt{QA29-010,024,025} & \texttt{QA29-009,026,027} & \texttt{QA29-032,QA29-033} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Thiết kế ma trận Test Case chi tiết cho Nhóm màn hình 4 (12 ca kiểm thử)}
+
+\begin{xltabular}{\textwidth}{c p{3.5cm} p{4.5cm} p{3.5cm} p{3.2cm}}
+\caption{Ma trận ca kiểm thử giao diện - Màn hình Chấm bài \& Trợ lý AI} \label{tab:ui_suite_4} \\
+\toprule
+\textbf{Mã Ca} & \textbf{Tên Ca Kiểm Thử} & \textbf{Các Bước Thực Hiện Chi Tiết} & \textbf{Kết Quả Mong Đợi} & \textbf{Đánh Giá \& Minh Chứng} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\textbf{QA29-009} & \textbf{Chấm bài: từ chối điểm ngoài thang} & Mở bài QA $\rightarrow$ mở bài nộp học viên QA $\rightarrow$ nhập 11 $\rightarrow$ Lưu \& Gửi điểm. & Báo điểm không hợp lệ; vẫn ở editor chấm bài. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-009.png} \\ \hline
+\textbf{QA29-010} & \textbf{Lưu và trả điểm/nhận xét; mở lại kiểm tra} & Mở bài QA $\rightarrow$ mở bài nộp học viên QA $\rightarrow$ nhập điểm và nhận xét có mã run $\rightarrow$ Lưu \& Gửi điểm $\rightarrow$ mở lại cùng bài nộp. & Điểm chính thức và nguyên văn nhận xét đã lưu hiển thị lại sau khi mở bài nộp. & \textbf{Fail} (PRODUCT\_CANDIDATE)\newline \textit{Minh chứng:} \texttt{QA29-010.png} \\ \hline
+\textbf{QA29-024} & \textbf{Chấm điểm biên thấp 0 và đọc lại} & Mở bài nộp Writing của học viên QA $\rightarrow$ nhập điểm 0 và nhận xét $\rightarrow$ lưu/gửi $\rightarrow$ mở lại cùng bài nộp $\rightarrow$ đối chiếu điểm UI/API. & UI và API đều đọc lại finalScore=0. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-024.png} \\ \hline
+\textbf{QA29-025} & \textbf{Chấm điểm biên cao 10 và đọc lại} & Mở bài nộp Writing của học viên QA $\rightarrow$ nhập điểm 10 và nhận xét $\rightarrow$ lưu/gửi $\rightarrow$ mở lại cùng bài nộp $\rightarrow$ đối chiếu điểm UI/API. & UI và API đều đọc lại finalScore=10. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-025.png} \\ \hline
+\textbf{QA29-026} & \textbf{Từ chối điểm âm và giữ dữ liệu API} & Đọc điểm/nhận xét hiện tại qua API $\rightarrow$ mở bài nộp $\rightarrow$ nhập điểm -1 $\rightarrow$ lưu/gửi $\rightarrow$ kiểm tra validation, vẫn ở editor và API không đổi. & Báo điểm không hợp lệ; điểm/nhận xét API không đổi. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-026.png} \\ \hline
+\textbf{QA29-027} & \textbf{Từ chối điểm trống và giữ dữ liệu API} & Đọc điểm/nhận xét hiện tại qua API $\rightarrow$ mở bài nộp $\rightarrow$ nhập điểm trống $\rightarrow$ lưu/gửi $\rightarrow$ kiểm tra validation, vẫn ở editor và API không đổi. & Báo điểm không hợp lệ; API không đổi. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-027.png} \\ \hline
+\textbf{QA29-028} & \textbf{Sửa điểm đã chấm thành 4.5} & Mở bài nộp Writing của học viên QA $\rightarrow$ nhập điểm 4.5 và nhận xét $\rightarrow$ lưu/gửi $\rightarrow$ mở lại cùng bài nộp $\rightarrow$ đối chiếu điểm UI/API. & Điểm sửa hiển thị lại và API finalScore=4.5. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-028.png} \\ \hline
+\textbf{QA29-029} & \textbf{Chấm bài Reading đã nộp} & Mở bài nộp reading của học viên QA $\rightarrow$ nhập điểm 6 và nhận xét $\rightarrow$ lưu/gửi $\rightarrow$ mở lại cùng bài nộp $\rightarrow$ đối chiếu điểm UI/API. & Điểm Reading UI/API bằng 6. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-029.png} \\ \hline
+\textbf{QA29-030} & \textbf{Chấm bài Listening đã nộp} & Mở bài nộp listening của học viên QA $\rightarrow$ nhập điểm 5 và nhận xét $\rightarrow$ lưu/gửi $\rightarrow$ mở lại cùng bài nộp $\rightarrow$ đối chiếu điểm UI/API. & Điểm Listening UI/API bằng 5. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-030.png} \\ \hline
+\textbf{QA29-031} & \textbf{Chấm bài Speaking có file WAV QA} & Mở bài nộp speaking của học viên QA $\rightarrow$ nhập điểm 4 và nhận xét $\rightarrow$ lưu/gửi $\rightarrow$ mở lại cùng bài nộp $\rightarrow$ đối chiếu điểm UI/API. & Điểm Speaking UI/API bằng 4. Không đánh giá chất lượng AI speech. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-031.png} \\ \hline
+\textbf{QA29-032} & \textbf{Kích hoạt AI Writing và chờ gợi ý} & Mở bài nộp writing $\rightarrow$ kiểm tra điều kiện AI $\rightarrow$ yêu cầu gợi ý $\rightarrow$ chờ API có gợi ý và tải lại. & Backend trả aiFeedback/suggestedScore; provider không khả dụng được ghi rõ. & \textbf{Fail} (API\_ACCESS\_REVIEW)\newline \textit{Minh chứng:} \texttt{QA29-032.png} \\ \hline
+\textbf{QA29-033} & \textbf{AI không hợp lệ cho Reading vẫn chấm thủ công được} & Mở bài nộp reading $\rightarrow$ kiểm tra điều kiện AI $\rightarrow$ yêu cầu gợi ý $\rightarrow$ kiểm tra thông báo từ chối, trường điểm thủ công vẫn dùng được. & Thông báo lỗi AI, editor điểm vẫn dùng được. & \textbf{Fail} (API\_ACCESS\_REVIEW)\newline \textit{Minh chứng:} \texttt{QA29-033.png} \\
+\end{xltabular}
+
+\subsubsection{Màn hình Sổ điểm và Báo cáo xuất dữ liệu (Gradebook \& Data Export)}
+
+\paragraph{Mô tả đối tượng và luồng thao tác nghiệp vụ}
+Module Sổ điểm và Báo cáo cung cấp góc nhìn tổng thể về kết quả học tập và hỗ trợ trích xuất dữ liệu phục vụ quản lý:
+\begin{itemize}
+    \item \textbf{Giao diện Sổ điểm ma trận 4 kỹ năng:} Bảng dữ liệu hiển thị danh sách học viên kèm theo cột điểm trung bình của từng kỹ năng (Writing, Speaking, Reading, Listening) và điểm trung bình tổng kết.
+    \item \textbf{Nút bấm [Xuất báo cáo lớp]:} Nằm tại màn hình Báo cáo tổng hợp của lớp học, cho phép tải về tệp tin bảng tính (Excel/CSV) chứa bảng điểm của toàn bộ học viên.
+    \item \textbf{Nút bấm [Xuất báo cáo bài nộp]:} Nằm tại trang chi tiết bài tập, cho phép tải về danh sách bài nộp và điểm chi tiết của bài tập đó.
+\end{itemize}
+
+\paragraph{Phân tích Test Viewpoint và Tiêu chuẩn đánh giá Tải file (Download Assertion)}
+\begin{itemize}
+    \item \textbf{Đối soát tính đúng đắn thuật toán tính điểm:} Kịch bản kiểm thử đọc toàn bộ danh sách bài nộp và kết quả chấm của học viên từ API Backend, tự động tính toán điểm trung bình theo từng kỹ năng, sau đó đối chiếu 100\% với các con số đang hiển thị trên giao diện người dùng (\texttt{QA29-034}).
+    \item \textbf{Tiêu chuẩn kiểm thử xuất file thực tế (Real Download Validation):}
+    \begin{itemize}
+        \item Trong kiểm thử tự động, việc chỉ bắt thông báo nổi (Toast Message: "Đang xuất báo cáo...") là \textbf{hoàn toàn chưa đủ} để kết luận tính năng hoạt động đúng.
+        \item Kịch bản thiết lập một thư mục tải về tạm thời (\texttt{downloads/\{caseId\}}), kích hoạt nút bấm và sử dụng cơ chế lắng nghe sự kiện Chrome DevTools Protocol (CDP) để chờ tệp tin thực sự được ghi nhận xuống đĩa cứng.
+        \item Ca kiểm thử chỉ được đánh giá là Pass khi thỏa mãn đồng thời:
+        \begin{enumerate}[label=\arabic*.]
+            \item Tệp tin xuất hiện hoàn tất trong thư mục tải về trong vòng tối đa 60 giây.
+            \item Tệp tin có định dạng chuẩn (\texttt{.xlsx} hoặc \texttt{.csv}).
+            \item Dung lượng tệp tin phải lớn hơn 0 bytes (không phải tệp tin rỗng/lỗi).
+        \end{enumerate}
+        \item Kết quả thực tế: Tại ca \texttt{QA29-038}, hệ thống hiển thị toast thành công nhưng sau 60 giây thư mục tải về vẫn rỗng (\texttt{files = []}), kịch bản đã phát hiện chính xác lỗi này và đánh dấu \texttt{FAILED} thuộc diện \texttt{PRODUCT\_CANDIDATE}.
+    \end{itemize}
+\end{itemize}
+
+\paragraph{Thiết kế ma trận Test Case chi tiết cho Nhóm màn hình 5 (3 ca kiểm thử)}
+
+\begin{xltabular}{\textwidth}{c p{3.5cm} p{4.5cm} p{3.5cm} p{3.2cm}}
+\caption{Ma trận ca kiểm thử giao diện - Màn hình Sổ điểm \& Xuất báo cáo dữ liệu} \label{tab:ui_suite_5} \\
+\toprule
+\textbf{Mã Ca} & \textbf{Tên Ca Kiểm Thử} & \textbf{Các Bước Thực Hiện Chi Tiết} & \textbf{Kết Quả Mong Đợi} & \textbf{Đánh Giá \& Minh Chứng} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\textbf{QA29-034} & \textbf{Đối chiếu sổ điểm bốn kỹ năng với API} & Đọc assignment/submission của lớp bằng API $\rightarrow$ tính trung bình điểm cuối theo từng kỹ năng của học viên QA $\rightarrow$ mở sổ điểm $\rightarrow$ đối chiếu bốn giá trị UI. & Từng điểm trung bình trên UI khớp phép tính từ API submissions. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-034.png} \\ \hline
+\textbf{QA29-037} & \textbf{Xuất báo cáo lớp thành file} & Mở báo cáo lớp $\rightarrow$ bấm Xuất báo cáo $\rightarrow$ chờ file tải vào thư mục riêng của case $\rightarrow$ kiểm tra định dạng và dung lượng khác 0. & Có file tải hoàn tất trong 60 giây, không chỉ toast. & \textbf{Pass}\newline \textit{Minh chứng:} \texttt{QA29-037.png} \\ \hline
+\textbf{QA29-038} & \textbf{Xuất danh sách bài nộp thành file} & Mở chi tiết bài tập $\rightarrow$ bấm Xuất báo cáo $\rightarrow$ chờ file tải vào thư mục riêng của case $\rightarrow$ kiểm tra định dạng và dung lượng khác 0. & Có file tải hoàn tất trong 60 giây và không rỗng. & \textbf{Fail} (PRODUCT\_CANDIDATE)\newline \textit{Minh chứng:} \texttt{QA29-038.png} \\
+\end{xltabular}
+
+\subsection{Phân tích và thiết kế ca kiểm thử cho API (Postman / Newman CLI)}
+
+Nhằm đảm bảo tính chuyên sâu, chất lượng và tập trung nguồn lực tối đa vào nghiệp vụ cốt lõi của phân hệ Giáo viên theo đúng kế hoạch kiểm thử đã công bố tại Mục 5.1.1, dự án thu hẹp phạm vi kiểm thử API vào \textbf{duy nhất 01 Endpoint nghiệp vụ chuyên biệt}: \textbf{\texttt{GET /api/v1/gradings}} (Tra cứu, phân trang, lọc và quản lý danh sách kết quả chấm điểm của Giáo viên).
+
+Bộ kiểm thử API gồm \textbf{60 kịch bản kiểm thử tham số hóa tự động (\texttt{GRL-001} đến \texttt{GRL-060})}, được xây dựng trong Postman Collection và thực thi tự động thông qua Newman CLI, kết nối trực tiếp với Snapshot cơ sở dữ liệu mẫu PostgreSQL cục bộ.
+
+\subsubsection{Phân tích đặc tả Endpoint \texttt{GET /api/v1/gradings}}
+
+\begin{itemize}
+    \item \textbf{Mục đích nghiệp vụ:} Cung cấp dữ liệu kết quả chấm bài của học viên phục vụ hiển thị Sổ điểm ma trận, danh sách bài tập đã chấm và hỗ trợ giáo viên tra cứu tiến độ học tập.
+    \item \textbf{Giao thức và Đường dẫn:} \texttt{GET \{\{baseUrl\}\}/gradings} (hoặc \texttt{/api/v1/gradings}).
+    \item \textbf{Cơ chế Xác thực (Authentication):} Sử dụng giao thức HTTP Authorization Bearer Token mang chuỗi JSON Web Token (JWT) được cấp phát sau khi đăng nhập.
+    \item \textbf{Bảng tham số truy vấn (Query Parameters):}
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Bảng đặc tả các tham số truy vấn của API Tra cứu kết quả chấm}
+\label{tab:api_query_params}
+\begin{tabularx}{\textwidth}{c c c c X}
+\toprule
+\textbf{Tham số} & \textbf{Kiểu dữ liệu} & \textbf{Bắt buộc} & \textbf{Mặc định} & \textbf{Mô tả ý nghĩa nghiệp vụ} \\
+\midrule
+\texttt{page} & Integer & Không & 1 & Số thứ tự trang dữ liệu cần lấy (bắt đầu từ 1). \\
+\texttt{limit} & Integer & Không & 20 & Số lượng bản ghi tối đa trên trang (trần là 100). \\
+\texttt{classId} & Long & Không & \texttt{null} & Bộ lọc theo Mã lớp học phụ trách của giáo viên. \\
+\texttt{studentId} & Long & Không & \texttt{null} & Bộ lọc theo Mã định danh của học viên. \\
+\texttt{status} & Enum/String & Không & \texttt{null} & Trạng thái: \texttt{PENDING}, \texttt{AI\_GRADED}, \texttt{COMPLETED}, \texttt{FAILED}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+    \item \textbf{Cấu trúc JSON phản hồi tiêu chuẩn (\texttt{200 OK}):}
+\end{itemize}
+
+\begin{tcolorbox}[colback=gray!5!white,colframe=gray!75!black,title=Ví dụ phản hồi JSON tiêu chuẩn từ Endpoint API]
+\begin{verbatim}
+{
+  "status": "success",
+  "data": [
+    {
+      "id": 1739,
+      "submissionId": 1444,
+      "studentId": 12,
+      "classId": 120,
+      "status": "COMPLETED",
+      "finalScore": 7.0,
+      "finalFeedback": "Clear argument; improve examples.",
+      "gradedAt": "2026-10-15T14:42:16Z"
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "limit": 20
+}
+\end{verbatim}
+\end{tcolorbox}
+
+\subsubsection{Phân vùng tương đương và Phân tích giá trị biên cho các tham số API}
+
+\paragraph{Phân vùng và biên cho Tham số Phân trang (\texttt{page} và \texttt{limit})}
+
+\begin{table}[H]
+\centering
+\caption{Phân vùng tương đương và giá trị biên cho tham số phân trang}
+\label{tab:ep_bva_pagination}
+\begin{tabularx}{\textwidth}{c p{3.5cm} c c X}
+\toprule
+\textbf{Tham số} & \textbf{Vùng / Biên} & \textbf{Giá trị} & \textbf{HTTP} & \textbf{Hành vi phản hồi mong đợi} \\
+\midrule
+\texttt{page} & Mặc định & Không có & \texttt{200 OK} & Lấy dữ liệu trang 1 mặc định. \\
+& Biên dưới không hợp lệ & $0, -1$ & \texttt{400} & Báo lỗi tham số trang phải $\ge 1$. \\
+& Vùng hợp lệ chuẩn & $1, 2$ & \texttt{200 OK} & Trả về mảng dữ liệu trang tương ứng. \\
+& Sai định dạng & \texttt{'abc'}, $1.5$ & \texttt{400} & Lỗi kiểu dữ liệu tham số \texttt{page}. \\
+& Tràn số nguyên & $2^{31}$ & \texttt{400} & Lỗi tràn số nguyên (Integer Overflow). \\
+& Vượt tổng số trang & $9999$ & \texttt{200 OK} & Trả mảng rỗng \texttt{data = []}, \texttt{total} giữ nguyên. \\
+\midrule
+\texttt{limit} & Mặc định & Không có & \texttt{200 OK} & Sử dụng kích thước mặc định 20 bản ghi/trang. \\
+& Vùng không hợp lệ & $0, -1$ & \texttt{400} & Kích thước trang phải lớn hơn 0. \\
+& Kích thước nhỏ hợp lệ & $1, 2$ & \texttt{200 OK} & Giới hạn chính xác 1 hoặc 2 bản ghi trên trang. \\
+& Biên trần hợp lệ & $99, 100$ & \texttt{200 OK} & Chấp nhận kích thước tối đa 100 bản ghi. \\
+& Vượt biên trần & $101$ & \texttt{400} & Giới hạn kích thước không vượt quá 100. \\
+& Sai kiểu / Tràn số & \texttt{'abc'}, $1.5, 2^{31}$ & \texttt{400} & Báo lỗi định dạng kích thước trang. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Phân vùng cho Tham số Trạng thái (\texttt{status}) và Biểu diễn chuỗi đặc biệt}
+
+\begin{table}[H]
+\centering
+\caption{Phân vùng tương đương cho tham số trạng thái chấm điểm (\texttt{status})}
+\label{tab:ep_status_param}
+\begin{tabularx}{\textwidth}{p{3.5cm} c c X c}
+\toprule
+\textbf{Phân vùng} & \textbf{Giá trị thử nghiệm} & \textbf{HTTP} & \textbf{Kết quả dữ liệu kỳ vọng} & \textbf{Mã Ca} \\
+\midrule
+\textbf{Enum hợp lệ} & \texttt{PENDING} & \texttt{200 OK} & Chỉ trả các bài nộp chờ giáo viên chấm. & \texttt{GRL-008,009} \\
+& \texttt{AI\_GRADED} & \texttt{200 OK} & Chỉ trả các bài đã được AI chấm sơ bộ. & \texttt{GRL-010,011} \\
+& \texttt{COMPLETED} & \texttt{200 OK} & Chỉ trả các bài đã trả điểm chính thức. & \texttt{GRL-012,013} \\
+& \texttt{FAILED} & \texttt{200 OK} & Chỉ trả bài nộp lỗi chấm (rỗng nếu không có). & \texttt{GRL-014,015} \\
+\midrule
+\textbf{Chuỗi đặc biệt} & Chuỗi rỗng \texttt{status=} & \texttt{200 OK} & Bỏ qua lọc, trả về toàn bộ danh sách. & \texttt{GRL-016} \\
+& Khoảng trắng \texttt{status=+++} & \texttt{400/200} & Trim khoảng trắng hoặc báo lỗi định dạng. & \texttt{GRL-017} \\
+& Chữ thường \texttt{completed} & \texttt{200 OK} & Chuẩn hóa Case-insensitive về \texttt{COMPLETED}. & \texttt{GRL-019} \\
+& Chứa space \texttt{+COMPLETED+} & \texttt{200 OK} & Tự động trim khoảng trắng và lọc đúng. & \texttt{GRL-020} \\
+& Enum lạ \texttt{not-a-status} & \texttt{400} & Báo lỗi enum không nằm trong hỗ trợ. & \texttt{GRL-018} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Bảng quyết định kiểm soát Phân quyền truy cập API (RBAC \& IDOR)}
+
+Kiểm soát phân quyền là trọng tâm an toàn thông tin của API, ngăn chặn nguy cơ rò rỉ dữ liệu điểm số giữa các lớp học và các vai trò khác nhau (Insecure Direct Object References - IDOR).
+
+\begin{table}[H]
+\centering
+\caption{Bảng quyết định kiểm soát phân quyền truy cập endpoint \texttt{GET /api/v1/gradings}}
+\label{tab:decision_api_rbac}
+\begin{tabularx}{\textwidth}{c p{3.5cm} p{3.5cm} p{3.5cm} c X}
+\toprule
+\textbf{Quy tắc} & \textbf{Tác nhân} & \textbf{Token xác thực} & \textbf{Tham số phạm vi} & \textbf{HTTP} & \textbf{Đánh giá an toàn} \\
+\midrule
+\textbf{R1} & Quản trị viên & Hợp lệ (Admin) & Không lọc / Lọc bất kỳ & \texttt{200 OK} & Toàn quyền tra cứu toàn hệ thống. \\
+\textbf{R2} & Giáo viên phụ trách & Hợp lệ (Teacher) & \texttt{classId=120} (Lớp dạy) & \texttt{200 OK} & Hợp lệ; xem kết quả lớp mình. \\
+\textbf{R3} & Giáo viên phụ trách & Hợp lệ (Teacher) & \texttt{classId=126} (Lớp khác) & \texttt{403} & \textbf{Ngăn chặn rò rỉ dữ liệu chéo lớp.} \\
+\textbf{R4} & Chưa đăng nhập & Khôn token & \texttt{classId=120} & \texttt{401} & Chặn truy cập ẩn danh. \\
+\textbf{R5} & Người dùng giả mạo & Token sai/Hết hạn & \texttt{classId=120} & \texttt{401} & Từ chối token không hợp lệ. \\
+\textbf{R6} & Học viên & Hợp lệ (Student) & Mặc định (xem toàn bộ) & \texttt{403} & Chặn học viên đọc danh sách chấm. \\
+\textbf{R7} & Học viên & Hợp lệ (Student) & Lọc điểm mình (\texttt{studentId=me}) & \texttt{200/403} & Theo baseline phân quyền list. \\
+\textbf{R8} & Học viên & Hợp lệ (Student) & Lọc điểm học viên khác & \texttt{403} & Chặn học viên soi điểm bạn bè. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Thiết kế ma trận 60 ca kiểm thử API chi tiết (Bộ kịch bản GRL-001 đến GRL-060)}
+
+Dưới đây là bảng tổng hợp thiết kế toàn diện 60 ca kiểm thử API cho endpoint \texttt{GET /api/v1/gradings}, được tham số hóa và chia thành 6 nhóm nghiệp vụ chuyên sâu:
+
+\begin{xltabular}{\textwidth}{c p{3.2cm} p{3.8cm} p{4.2cm} c c p{3.2cm}}
+\caption{Ma trận 60 ca kiểm thử tự động API - Endpoint \texttt{GET /api/v1/gradings}} \label{tab:api_suite_60} \\
+\toprule
+\textbf{Mã Ca} & \textbf{Nhóm Kiểm Thử} & \textbf{Tên Kịch Bản Kiểm Thử} & \textbf{URL Tham Số Truy Vấn} & \textbf{Actor} & \textbf{HTTP} & \textbf{Tiêu Chí Xác Minh Phản Hồi} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\textbf{GRL-001} & Bộ lọc phạm vi \& Học viên & Admin: default query & \texttt{/api/v1/gradings} & Admin/Teacher & \texttt{200 OK} & Khớp schema JSON; đúng tập ID theo snapshot CSDL. \\ \hline
+\textbf{GRL-002} & Bộ lọc phạm vi \& Học viên & Teacher: default query & \texttt{/api/v1/gradings} & Admin/Teacher & \texttt{200 OK} & Khớp schema JSON; đúng tập ID theo snapshot CSDL. \\ \hline
+\textbf{GRL-003} & Bộ lọc phạm vi \& Học viên & Teacher: owned scope & \texttt{/api/v1/gradings?classId=\{\{classId\}\}} & Admin/Teacher & \texttt{200 OK} & Khớp schema JSON; đúng tập ID theo snapshot CSDL. \\ \hline
+\textbf{GRL-004} & Bộ lọc phạm vi \& Học viên & Admin: filter scope & \texttt{/api/v1/gradings?classId=\{\{classId\}\}} & Admin/Teacher & \texttt{200 OK} & Khớp schema JSON; đúng tập ID theo snapshot CSDL. \\ \hline
+\textbf{GRL-005} & Bộ lọc phạm vi \& Học viên & Admin: filter student & \texttt{/api/v1/gradings?studentId=\{\{studentId\}\}} & Admin/Teacher & \texttt{200 OK} & Khớp schema JSON; đúng tập ID theo snapshot CSDL. \\ \hline
+\textbf{GRL-006} & Bộ lọc phạm vi \& Học viên & Teacher: scope AND student & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&studentId=\{\{studentId\}\}} & Admin/Teacher & \texttt{200 OK} & Khớp schema JSON; đúng tập ID theo snapshot CSDL. \\ \hline
+\textbf{GRL-007} & Bộ lọc phạm vi \& Học viên & Teacher: scope AND other student & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&studentId=\{\{otherStudentId\}\}} & Admin/Teacher & \texttt{200 OK} & Khớp schema JSON; đúng tập ID theo snapshot CSDL. \\ \hline
+\textbf{GRL-008} & Bộ lọc trạng thái & Status PENDING & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&status=PENDING} & Teacher & \texttt{200 OK} & 100\% bản ghi trả về có status khớp chính xác tham số lọc. \\ \hline
+\textbf{GRL-009} & Bộ lọc trạng thái & Scope AND student AND PENDING & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&studentId=\{\{studentId\}\}\&status=PENDING} & Teacher & \texttt{200 OK} & 100\% bản ghi trả về có status khớp chính xác tham số lọc. \\ \hline
+\textbf{GRL-010} & Bộ lọc trạng thái & Status AI\_GRADED & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&status=AI\_GRADED} & Teacher & \texttt{200 OK} & 100\% bản ghi trả về có status khớp chính xác tham số lọc. \\ \hline
+\textbf{GRL-011} & Bộ lọc trạng thái & Scope AND student AND AI\_GRADED & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&studentId=\{\{studentId\}\}\&status=AI\_GRADED} & Teacher & \texttt{200 OK} & 100\% bản ghi trả về có status khớp chính xác tham số lọc. \\ \hline
+\textbf{GRL-012} & Bộ lọc trạng thái & Status COMPLETED & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&status=COMPLETED} & Teacher & \texttt{200 OK} & 100\% bản ghi trả về có status khớp chính xác tham số lọc. \\ \hline
+\textbf{GRL-013} & Bộ lọc trạng thái & Scope AND student AND COMPLETED & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&studentId=\{\{studentId\}\}\&status=COMPLETED} & Teacher & \texttt{200 OK} & 100\% bản ghi trả về có status khớp chính xác tham số lọc. \\ \hline
+\textbf{GRL-014} & Bộ lọc trạng thái & Status FAILED & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&status=FAILED} & Teacher & \texttt{200 OK} & 100\% bản ghi trả về có status khớp chính xác tham số lọc. \\ \hline
+\textbf{GRL-015} & Bộ lọc trạng thái & Scope AND student AND FAILED & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&studentId=\{\{studentId\}\}\&status=FAILED} & Teacher & \texttt{200 OK} & 100\% bản ghi trả về có status khớp chính xác tham số lọc. \\ \hline
+\textbf{GRL-016} & Bộ lọc trạng thái & Status representation '' & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&status=} & Teacher & \texttt{200 OK} & Chuẩn hóa chuỗi tìm kiếm hoặc bỏ qua filter. \\ \hline
+\textbf{GRL-017} & Bộ lọc trạng thái & Status representation '   ' & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&status=+++} & Teacher & \texttt{200 OK} & Chuẩn hóa chuỗi tìm kiếm hoặc bỏ qua filter. \\ \hline
+\textbf{GRL-018} & Bộ lọc trạng thái & Status representation 'not-a-status' & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&status=not-a-status} & Teacher & \texttt{400} & Báo lỗi invalid enum value 'not-a-status'. \\ \hline
+\textbf{GRL-019} & Bộ lọc trạng thái & Status representation 'completed' & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&status=completed} & Teacher & \texttt{200 OK} & Chuẩn hóa chuỗi tìm kiếm hoặc bỏ qua filter. \\ \hline
+\textbf{GRL-020} & Bộ lọc trạng thái & Status representation ' COMPLETED ' & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&status=+COMPLETED+} & Teacher & \texttt{200 OK} & Chuẩn hóa chuỗi tìm kiếm hoặc bỏ qua filter. \\ \hline
+\textbf{GRL-021} & Phân vùng tham số page & page=0 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=0} & Teacher & \texttt{400} & Validate từ chối page <= 0, phi số hoặc tràn số nguyên. \\ \hline
+\textbf{GRL-022} & Phân vùng tham số page & page=-1 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=-1} & Teacher & \texttt{400} & Validate từ chối page <= 0, phi số hoặc tràn số nguyên. \\ \hline
+\textbf{GRL-023} & Phân vùng tham số page & page=1 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=1} & Teacher & \texttt{200 OK} & Trả về đúng trang dữ liệu; page trả về khớp tham số truyền. \\ \hline
+\textbf{GRL-024} & Phân vùng tham số page & page=2 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=2} & Teacher & \texttt{200 OK} & Trả về đúng trang dữ liệu; page trả về khớp tham số truyền. \\ \hline
+\textbf{GRL-025} & Phân vùng tham số page & page=abc & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=abc} & Teacher & \texttt{400} & Validate từ chối page <= 0, phi số hoặc tràn số nguyên. \\ \hline
+\textbf{GRL-026} & Phân vùng tham số page & page=1.5 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=1.5} & Teacher & \texttt{400} & Validate từ chối page <= 0, phi số hoặc tràn số nguyên. \\ \hline
+\textbf{GRL-027} & Phân vùng tham số page & page=2147483648 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=2147483648} & Teacher & \texttt{400} & Validate từ chối page <= 0, phi số hoặc tràn số nguyên. \\ \hline
+\textbf{GRL-028} & Phân vùng tham số limit & limit=0 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&limit=0} & Teacher & \texttt{400} & Validate từ chối limit <= 0, > 100, phi số hoặc tràn số. \\ \hline
+\textbf{GRL-029} & Phân vùng tham số limit & limit=-1 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&limit=-1} & Teacher & \texttt{400} & Validate từ chối limit <= 0, > 100, phi số hoặc tràn số. \\ \hline
+\textbf{GRL-030} & Phân vùng tham số limit & limit=1 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&limit=1} & Teacher & \texttt{200 OK} & Số phần tử data.length <= limit; mảng dữ liệu hợp lệ. \\ \hline
+\textbf{GRL-031} & Phân vùng tham số limit & limit=2 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&limit=2} & Teacher & \texttt{200 OK} & Số phần tử data.length <= limit; mảng dữ liệu hợp lệ. \\ \hline
+\textbf{GRL-032} & Phân vùng tham số limit & limit=abc & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&limit=abc} & Teacher & \texttt{400} & Validate từ chối limit <= 0, > 100, phi số hoặc tràn số. \\ \hline
+\textbf{GRL-033} & Phân vùng tham số limit & limit=1.5 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&limit=1.5} & Teacher & \texttt{400} & Validate từ chối limit <= 0, > 100, phi số hoặc tràn số. \\ \hline
+\textbf{GRL-034} & Phân vùng tham số limit & limit=2147483648 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&limit=2147483648} & Teacher & \texttt{400} & Validate từ chối limit <= 0, > 100, phi số hoặc tràn số. \\ \hline
+\textbf{GRL-035} & Phân vùng tham số limit & limit=99 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&limit=99} & Teacher & \texttt{200 OK} & Số phần tử data.length <= limit; mảng dữ liệu hợp lệ. \\ \hline
+\textbf{GRL-036} & Phân vùng tham số limit & limit=100 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&limit=100} & Teacher & \texttt{200 OK} & Số phần tử data.length <= limit; mảng dữ liệu hợp lệ. \\ \hline
+\textbf{GRL-037} & Phân vùng tham số limit & limit=101 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&limit=101} & Teacher & \texttt{400} & Validate từ chối limit <= 0, > 100, phi số hoặc tràn số. \\ \hline
+\textbf{GRL-038} & Phân trang kết hợp \& ID lỗi & Small pages page=1 limit=1 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=1\&limit=1} & Teacher/Admin & \texttt{200 OK} & Khớp chính xác thuật toán phân trang trên tập dữ liệu lọc. \\ \hline
+\textbf{GRL-039} & Phân trang kết hợp \& ID lỗi & Small pages page=2 limit=1 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=2\&limit=1} & Teacher/Admin & \texttt{200 OK} & Khớp chính xác thuật toán phân trang trên tập dữ liệu lọc. \\ \hline
+\textbf{GRL-040} & Phân trang kết hợp \& ID lỗi & Small pages page=3 limit=1 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=3\&limit=1} & Teacher/Admin & \texttt{200 OK} & Khớp chính xác thuật toán phân trang trên tập dữ liệu lọc. \\ \hline
+\textbf{GRL-041} & Phân trang kết hợp \& ID lỗi & Combined page=2 limit=2 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=2\&limit=2} & Teacher/Admin & \texttt{200 OK} & Khớp chính xác thuật toán phân trang trên tập dữ liệu lọc. \\ \hline
+\textbf{GRL-042} & Phân trang kết hợp \& ID lỗi & Page beyond fixture total & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&page=\{\{beyondPage\}\}} & Teacher/Admin & \texttt{200 OK} & ID không tồn tại hoặc trang vượt tổng trả về data: []. \\ \hline
+\textbf{GRL-043} & Phân trang kết hợp \& ID lỗi & classId invalid abc & \texttt{/api/v1/gradings?classId=abc} & Teacher/Admin & \texttt{400} & Validate từ chối classId/studentId phi số, số thực, số âm. \\ \hline
+\textbf{GRL-044} & Phân trang kết hợp \& ID lỗi & classId invalid 1.5 & \texttt{/api/v1/gradings?classId=1.5} & Teacher/Admin & \texttt{400} & Validate từ chối classId/studentId phi số, số thực, số âm. \\ \hline
+\textbf{GRL-045} & Phân trang kết hợp \& ID lỗi & classId invalid maxint & \texttt{/api/v1/gradings?classId=9223372036854775808} & Teacher/Admin & \texttt{400} & Validate từ chối classId/studentId phi số, số thực, số âm. \\ \hline
+\textbf{GRL-046} & Phân trang kết hợp \& ID lỗi & studentId invalid abc & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&studentId=abc} & Teacher/Admin & \texttt{400} & Validate từ chối classId/studentId phi số, số thực, số âm. \\ \hline
+\textbf{GRL-047} & Phân trang kết hợp \& ID lỗi & studentId invalid 1.5 & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&studentId=1.5} & Teacher/Admin & \texttt{400} & Validate từ chối classId/studentId phi số, số thực, số âm. \\ \hline
+\textbf{GRL-048} & Phân trang kết hợp \& ID lỗi & studentId invalid maxint & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&studentId=9223372036854775808} & Teacher/Admin & \texttt{400} & Validate từ chối classId/studentId phi số, số thực, số âm. \\ \hline
+\textbf{GRL-049} & Phân trang kết hợp \& ID lỗi & Missing student positive ID & \texttt{/api/v1/gradings?classId=\{\{classId\}\}\&studentId=\{\{missingId\}\}} & Teacher/Admin & \texttt{200 OK} & ID không tồn tại hoặc trang vượt tổng trả về data: []. \\ \hline
+\textbf{GRL-050} & Phân trang kết hợp \& ID lỗi & Admin missing scope positive ID & \texttt{/api/v1/gradings?classId=\{\{missingId\}\}} & Teacher/Admin & \texttt{200 OK} & ID không tồn tại hoặc trang vượt tổng trả về data: []. \\ \hline
+\textbf{GRL-051} & Phân trang kết hợp \& ID lỗi & Admin studentId=0 & \texttt{/api/v1/gradings?studentId=0} & Teacher/Admin & \texttt{400} & Validate từ chối classId/studentId phi số, số thực, số âm. \\ \hline
+\textbf{GRL-052} & Phân trang kết hợp \& ID lỗi & Admin studentId=-1 & \texttt{/api/v1/gradings?studentId=-1} & Teacher/Admin & \texttt{400} & Validate từ chối classId/studentId phi số, số thực, số âm. \\ \hline
+\textbf{GRL-053} & Bảo mật xác thực \& RBAC & Authentication none & \texttt{/api/v1/gradings?classId=\{\{classId\}\}} & Anonymous & \texttt{401} & Chặn truy cập khi thiếu token hoặc token giả mạo. \\ \hline
+\textbf{GRL-054} & Bảo mật xác thực \& RBAC & Authentication invalid & \texttt{/api/v1/gradings?classId=\{\{classId\}\}} & Anonymous & \texttt{401} & Chặn truy cập khi thiếu token hoặc token giả mạo. \\ \hline
+\textbf{GRL-055} & Bảo mật xác thực \& RBAC & Other Teacher requests original scope & \texttt{/api/v1/gradings?classId=\{\{classId\}\}} & Teacher ngoài quyền & \texttt{403} & Chặn truy cập tài nguyên lớp học của giáo viên khác (IDOR). \\ \hline
+\textbf{GRL-056} & Bảo mật xác thực \& RBAC & Teacher requests foreign scope & \texttt{/api/v1/gradings?classId=\{\{otherClassId\}\}} & Teacher ngoài quyền & \texttt{403} & Chặn truy cập tài nguyên lớp học của giáo viên khác (IDOR). \\ \hline
+\textbf{GRL-057} & Bảo mật xác thực \& RBAC & Other Teacher own scope & \texttt{/api/v1/gradings?classId=\{\{otherClassId\}\}} & Teacher chủ lớp & \texttt{200 OK} & Cho phép giáo viên truy cập lớp học do mình phụ trách. \\ \hline
+\textbf{GRL-058} & Bảo mật xác thực \& RBAC & Student default & \texttt{/api/v1/gradings} & Student & \texttt{403} & Chặn học viên truy cập danh sách kết quả chấm của giáo viên. \\ \hline
+\textbf{GRL-059} & Bảo mật xác thực \& RBAC & Student self filter & \texttt{/api/v1/gradings?studentId=\{\{studentId\}\}} & Student & \texttt{403} & Theo baseline phân quyền endpoint list: Chặn truy cập list. \\ \hline
+\textbf{GRL-060} & Bảo mật xác thực \& RBAC & Student other student filter & \texttt{/api/v1/gradings?studentId=\{\{otherStudentId\}\}} & Student & \texttt{403} & Chặn học viên tra cứu trái phép điểm của học viên khác. \\
+\end{xltabular}

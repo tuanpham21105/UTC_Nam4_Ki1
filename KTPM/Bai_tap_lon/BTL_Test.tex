@@ -1,0 +1,329 @@
+\documentclass[12pt,a4paper]{article}
+
+% =========================
+% Font và ngôn ngữ tiếng Việt
+% =========================
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\setmainfont{Times New Roman}
+
+% =========================
+% Hình ảnh và bảng
+% =========================
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{float}
+
+% =========================
+% Định dạng văn bản
+% =========================
+\usepackage{setspace}
+\usepackage{enumitem}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+\usepackage{indentfirst}
+
+% =========================
+% Hộp nội dung
+% =========================
+\usepackage[most]{tcolorbox}
+
+% =========================
+% TikZ
+% =========================
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{pgfornament}
+
+% =========================
+% Căn lề
+% =========================
+\usepackage[
+    a4paper,
+    top=2cm,
+    bottom=2cm,
+    left=2cm,
+    right=2cm
+]{geometry}
+
+% =========================
+% Liên kết và mục lục
+% =========================
+\usepackage[
+    colorlinks=true,
+    linkcolor=black,
+    urlcolor=blue,
+    citecolor=black
+]{hyperref}
+
+\usepackage{etoolbox}
+
+\usepackage{xltabular} % Kết hợp tính năng ngắt trang của longtable và chỉnh độ rộng của tabularx
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage{pgfkeys}
+\usepackage{caption}
+
+% =========================
+% Bảng
+% =========================
+
+\usepackage{float}
+\usepackage{tabularx}
+\usepackage{array}
+
+% Màu bảng
+% \definecolor{tablebg}{RGB}{2,24,38}
+% \definecolor{tableline}{RGB}{100,120,135}
+
+\usepackage{graphicx}
+\usepackage{float}
+
+% Cú pháp: \CustomImage[Độ rộng (mặc định 0.85\textwidth)]{Đường dẫn ảnh}{Mô tả ảnh}{Label}
+\NewDocumentCommand{\CustomImage}{O{1\textwidth} m m m}{
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=#1, height=0.75\textheight, keepaspectratio]{#2}
+        \caption{#3}
+        \label{#4}
+    \end{figure}
+}
+
+% =========================
+% Định dạng Danh mục ảnh / Danh mục bảng
+% =========================
+\makeatletter
+
+% Căn giữa tiêu đề
+% Mục lục
+\renewcommand{\tableofcontents}{%
+    \section*{\centering MỤC LỤC}%
+    \@starttoc{toc}%
+}
+\renewcommand{\listfigurename}{\hfill DANH MỤC ẢNH \hfill}
+\renewcommand{\listtablename}{\hfill DANH MỤC BẢNG \hfill}
+
+\makeatother
+
+\setlength{\parindent}{2em}
+
+\usepackage{titlesec}
+
+% Cấp "Chương" = \section
+\titleformat{\section}
+  {\centering\normalfont\bfseries\large}
+  {CHƯƠNG \thesection:}
+  {1em}
+  {\MakeUppercase}
+\titlespacing*{\section}{0pt}{0pt}{20pt}
+
+% Cấp "2.1." = \subsection
+\titleformat{\subsection}
+  {\normalfont\bfseries}
+  {\thesubsection.}
+  {1em}
+  {}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+% Bullet dùng dấu gạch ngang giống bản Word
+\setlist[itemize]{label=-, leftmargin=1.5em, itemsep=2pt, topsep=4pt}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{tikzpicture}[remember picture, overlay]
+% Ảnh khung viền phủ kín trang, thay cho 2 khung kẻ tay trước đó
+\node[inner sep=0pt] at (current page.center)
+{\includegraphics[width=\paperwidth,height=\paperheight]{images/Khung_vien.png}};
+\end{tikzpicture}
+\centering
+% Header
+{\bfseries TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI \\
+KHOA CÔNG NGHỆ THÔNG TIN} \\[0.3cm]
+---o0o--- \\[1cm]
+% Logo
+\includegraphics[width=0.3\textwidth]{images/utc_logo.png} \\[1cm]
+% Title
+{\Large \bfseries BÁO CÁO BÀI TẬP LỚN} \\[0.3cm]
+{\bfseries HỌC PHẦN KIỂM THỬ PHẦN MỀM} \\[0.5cm]
+{\bfseries ĐỀ TÀI:} \\[0.3cm]
+{\bfseries KIỂM THỬ WEBSITE QUẢN LÝ BÀI TẬP VÀ CHẤM CHỮA\\BÀI TIẾNG ANH THÔNG MINH ENGLISH HUB } \\[1.5cm]
+% Info block
+\setstretch{1.3}
+\begin{minipage}{0.6\textwidth}
+\begin{flushleft}
+\begin{center}
+\begin{tabular}{p{5cm} p{8cm}}
+\textbf{Giảng viên hướng dẫn:}
+&
+\textbf{ThS. Nguyễn Thu Hường}
+\\[0.2cm]
+% \textbf{Nhóm:}
+% &
+% \textbf{4}
+% \\[0.2cm]
+\textbf{Sinh viên thực hiện:}
+&
+\textbf{Hồ Việt Tùng -- 231230949}
+\\[0.2cm]
+&
+Trần Tiến Sơn -- 231210892
+\\[0.2cm]
+&
+Nguyễn Văn Tú -- 231230941
+\\[0.2cm]
+&
+Phạm Minh Tuấn -- 231230946
+\\
+\end{tabular}
+\end{center}
+\end{flushleft}
+\end{minipage}
+\vfill
+% Footer
+{\centering Hà Nội, Năm 2026}
+\end{titlepage}
+
+
+\begin{titlepage}
+\centering
+% Header
+{\bfseries TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI \\
+KHOA CÔNG NGHỆ THÔNG TIN} \\[0.3cm]
+---o0o--- \\[1cm]
+% Logo
+\includegraphics[width=0.3\textwidth]{images/utc_logo.png} \\[1cm]
+% Title
+{\Large \bfseries BÁO CÁO BÀI TẬP LỚN} \\[0.3cm]
+{\bfseries HỌC PHẦN KIỂM THỬ PHẦN MỀM} \\[0.5cm]
+{\bfseries ĐỀ TÀI:} \\[0.3cm]
+{\bfseries KIỂM THỬ WEBSITE QUẢN LÝ BÀI TẬP VÀ CHẤM CHỮA\\BÀI TIẾNG ANH THÔNG MINH ENGLISH HUB } \\[1.5cm]
+% Info block
+\setstretch{1.3}
+\begin{minipage}{0.6\textwidth}
+\begin{flushleft}
+\begin{center}
+\begin{tabular}{p{5cm} p{8cm}}
+\textbf{Giảng viên hướng dẫn:}
+&
+\textbf{ThS. Nguyễn Thu Hường}
+\\[0.2cm]
+% \textbf{Nhóm:}
+% &
+% \textbf{4}
+% \\[0.2cm]
+\textbf{Sinh viên thực hiện:}
+&
+\textbf{Hồ Việt Tùng -- 231230949}
+\\[0.2cm]
+&
+Trần Tiến Sơn -- 231210892
+\\[0.2cm]
+&
+Nguyễn Văn Tú -- 231230941
+\\[0.2cm]
+&
+Phạm Minh Tuấn -- 231230946
+\\
+\end{tabular}
+\end{center}
+\end{flushleft}
+\end{minipage}
+\vfill
+% Footer
+{\centering Hà Nội, Năm 2026}
+\end{titlepage}
+
+\newpage
+
+% Lời cảm ơn
+\begin{center}
+    \section*{LỜI CẢM ƠN}
+\end{center}
+
+Lời đầu tiên, nhóm chúng em xin chân thành cảm ơn Thạc sĩ Nguyễn Thu Hường, giảng viên học phần Kiểm thử phần mềm, đã tận tình giảng dạy, hướng dẫn và truyền đạt những kiến thức chuyên môn bổ ích trong suốt quá trình học tập. Những kiến thức được trang bị trong học phần là nền tảng quan trọng giúp nhóm vận dụng vào quá trình thực hiện kiểm thử hệ thống website quản lý bài tập và chấm chữa bài tiếng Anh thông minh, đặc biệt là các chức năng dành cho giáo viên.
+
+Do kiến thức và kinh nghiệm thực tiễn còn hạn chế, báo cáo của nhóm chúng em khó tránh khỏi những thiếu sót. Nhóm chúng em rất mong nhận được những ý kiến đóng góp và nhận xét từ cô để có thể rút kinh nghiệm, bổ sung kiến thức và hoàn thiện báo cáo tốt hơn.
+
+Chúng em xin chân thành cảm ơn cô!
+
+\clearpage
+
+\tableofcontents
+
+\makeatletter
+
+% Mục lục
+\renewcommand{\tableofcontents}{%
+    \section*{\centering MỤC LỤC}%
+    \@starttoc{toc}%
+}
+
+% =========================
+% Danh mục ảnh / bảng
+% =========================
+\clearpage
+\begingroup
+\renewcommand{\listfigurename}{\centering DANH MỤC ẢNH}
+\let\numberline\@gobble
+\listoffigures
+\endgroup
+
+\clearpage
+\begingroup
+\renewcommand{\listtablename}{\centering DANH MỤC BẢNG}
+\let\numberline\@gobble
+\listoftables
+\endgroup
+
+\makeatother
+
+\clearpage
+
+\begin{center}
+\section*{LỜI MỞ ĐẦU}
+\addcontentsline{toc}{section}{LỜI MỞ ĐẦU}
+\end{center}
+
+\setcounter{subsection}{0}
+
+Trong bối cảnh chuyển đổi số đang diễn ra mạnh mẽ trong lĩnh vực giáo dục và đào tạo, việc ứng dụng công nghệ thông tin vào công tác quản lý và đánh giá kết quả học tập ngày càng trở nên phổ biến. Đặc biệt, đối với lĩnh vực đào tạo tiếng Anh, nhu cầu quản lý lớp học, giao bài tập, theo dõi tiến độ học tập và đánh giá kết quả của học viên đặt ra yêu cầu cao về tính chính xác, ổn định và hiệu quả của các hệ thống phần mềm. Bên cạnh đó, sự phát triển của trí tuệ nhân tạo (AI) đã mở ra nhiều khả năng hỗ trợ tự động hóa quá trình chấm chữa bài, góp phần nâng cao hiệu quả giảng dạy và cải thiện chất lượng học tập.
+
+Xuất phát từ nhu cầu thực tiễn đó, dự án "Xây dựng website quản lý bài tập và chấm chữa bài tiếng Anh thông minh" được lựa chọn làm đối tượng thực hiện kiểm thử trong khuôn khổ học phần Kiểm thử phần mềm. Hệ thống được xây dựng nhằm hỗ trợ trung tâm tiếng Anh và giáo viên quản lý hoạt động giảng dạy, tổ chức lớp học, giao bài tập theo các kỹ năng Nghe, Nói, Đọc, Viết và theo dõi kết quả học tập của học viên. Trong đó, giáo viên là một trong những đối tượng sử dụng chính của hệ thống, trực tiếp thực hiện các nghiệp vụ quản lý và tổ chức hoạt động học tập.
+
+Trong phạm vi báo cáo này, nhóm tập trung kiểm thử các chức năng dành cho giáo viên, không đi sâu vào các chức năng thuộc vai trò học viên hoặc quản trị viên. Nội dung kiểm thử tập trung vào việc xác minh tính đúng đắn của các nghiệp vụ mà giáo viên thực hiện trên hệ thống, bao gồm quản lý lớp học, quản lý học viên, tạo và quản lý bài tập, giao bài tập, theo dõi tình trạng nộp bài, xem kết quả học tập và sử dụng chức năng chấm chữa bài có sự hỗ trợ của trí tuệ nhân tạo. Thông qua các trường hợp kiểm thử được xây dựng dựa trên yêu cầu chức năng và luồng nghiệp vụ thực tế, nhóm tiến hành kiểm tra khả năng hoạt động của từng chức năng, tính chính xác của dữ liệu đầu vào và đầu ra, cũng như cách hệ thống xử lý các trường hợp hợp lệ, không hợp lệ và ngoại lệ. Qua đó, nhóm đánh giá mức độ đáp ứng yêu cầu của các chức năng dành cho giáo viên và phát hiện những lỗi có thể ảnh hưởng đến quá trình sử dụng hệ thống.
+
+Quá trình thực hiện báo cáo bao gồm phân tích yêu cầu kiểm thử, xác định phạm vi kiểm thử, thiết kế các trường hợp kiểm thử, chuẩn bị dữ liệu, thực hiện kiểm thử và ghi nhận kết quả. Các kết quả thu được là cơ sở để đánh giá chất lượng của những chức năng thuộc phạm vi kiểm thử, xác định các vấn đề còn tồn tại và đề xuất hướng khắc phục phù hợp.
+
+Thông qua báo cáo, nhóm vận dụng kiến thức của học phần Kiểm thử phần mềm vào việc kiểm thử một hệ thống cụ thể, đồng thời củng cố kỹ năng phân tích yêu cầu, thiết kế trường hợp kiểm thử, phát hiện và báo cáo lỗi, cũng như đánh giá kết quả kiểm thử. Qua đó, nhóm hướng đến việc góp phần nâng cao độ tin cậy và chất lượng của các chức năng dành cho giáo viên, đồng thời tích lũy kinh nghiệm thực tiễn trong quá trình kiểm thử và đảm bảo chất lượng phần mềm.
+
+\newpage
+
+\input{reports/BTL_Test_Chapters/Chapter_01.tex}
+\newpage
+
+\input{reports/BTL_Test_Chapters/Chapter_02.tex}
+\newpage
+
+\input{reports/BTL_Test_Chapters/Chapter_03.tex}
+\newpage
+
+\input{reports/BTL_Test_Chapters/Chapter_04.tex}
+\newpage
+
+\input{reports/BTL_Test_Chapters/Chapter_05.tex}
+\newpage
+
+\input{reports/BTL_Test_Chapters/Chapter_06.tex}
+\newpage
+
+\input{reports/BTL_Test_Chapters/Chapter_07.tex}
+\newpage
+
+\input{reports/BTL_Test_Chapters/Conclusion.tex}
+\newpage
+
+\end{document}

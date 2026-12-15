@@ -1,0 +1,1174 @@
+% !TeX program = xelatex
+% Bien dich bang XeLaTeX. Thong tin bia sua ngay ben duoi preamble.
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf]}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}[Scale=0.85]}{\setmonofont{texgyrecursor-regular.otf}[Scale=0.85,BoldFont=texgyrecursor-bold.otf,ItalicFont=texgyrecursor-italic.otf,BoldItalicFont=texgyrecursor-bolditalic.otf]}
+\usepackage[left=3cm,right=2cm,top=2.5cm,bottom=2.5cm,headheight=16pt]{geometry}
+\usepackage{setspace,graphicx,xcolor,booktabs,array,longtable,tabularx,amsmath}
+\usepackage{enumitem,caption,float,needspace,fancyhdr,titlesec,tikz,listings}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{xurl}
+\hypersetup{pdftitle={Kiểm thử luồng Teacher của EnglishHub bằng Selenium},pdfauthor={Nhóm sinh viên}}
+\definecolor{ink}{HTML}{173B4B}
+\definecolor{pale}{HTML}{EDF3F5}
+\definecolor{good}{HTML}{226747}
+\definecolor{bad}{HTML}{A72D33}
+\definecolor{warn}{HTML}{875C15}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listtablename}{Danh mục bảng}
+\renewcommand{\listfigurename}{Danh mục hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\appendixname}{Phụ lục}
+\renewcommand{\bibname}{Tài liệu tham khảo}
+\setstretch{1.22}
+\setlength{\parindent}{1.1cm}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\hyphenpenalty=10000
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\setlist{itemsep=2pt,topsep=4pt,leftmargin=1.6em}
+\titleformat{\chapter}[display]{\bfseries\Large\color{ink}}{\chaptername\ \thechapter}{6pt}{\LARGE}
+\titlespacing*{\chapter}{0pt}{-12pt}{18pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{0.65em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.65em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small EnglishHub -- Kiểm thử luồng Teacher}
+\fancyhead[R]{\small Selenium WebDriver}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\captionsetup{font=small,labelfont=bf}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\pathref}[1]{{\small\nolinkurl{#1}}}
+\newcommand{\pass}{\textcolor{good}{\textbf{Pass}}}
+\newcommand{\fail}{\textcolor{bad}{\textbf{Fail}}}
+\newcommand{\blocked}{\textcolor{warn}{\textbf{Blocked}}}
+\newcommand{\shot}[3]{\begin{figure}[H]\centering
+\IfFileExists{assets/#1}{\includegraphics[width=\linewidth,height=0.63\textheight,keepaspectratio]{assets/#1}}{\fbox{\parbox{0.9\linewidth}{\centering\vspace{1cm}Ảnh minh chứng: \pathref{assets/#1}.\\Tải thư mục assets trong gói ZIP để hiển thị ảnh.\vspace{1cm}}}}
+\caption{#2}\label{#3}\end{figure}}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,rulecolor=\color{ink!30},backgroundcolor=\color{pale!50},tabsize=2,captionpos=b}
+\lstdefinelanguage{JavaScript}{keywords={await,const,let,async,try,catch,if,throw,return},sensitive=true,morecomment=[l]{//},morecomment=[s]{/*}{*/},morestring=[b]",morestring=[b]'}
+
+% ================= THONG TIN BIA: SUA TAI DAY =================
+\newcommand{\TenTruong}{[TÊN TRƯỜNG]}
+\newcommand{\TenKhoa}{[TÊN KHOA / BỘ MÔN]}
+\newcommand{\GiangVien}{[Họ tên giảng viên]}
+\newcommand{\LopHocPhan}{[Lớp học phần]}
+\newcommand{\NhomThucHien}{[Mã nhóm]}
+\newcommand{\ThanhVien}{[Họ tên sinh viên] & [Mã sinh viên]\\}
+\newcommand{\DiaDiem}{[Địa điểm]}
+\newcommand{\NamBaoCao}{2026}
+% ============================================================
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}\centering
+{\large\bfseries \TenTruong\par}
+{\large\bfseries \TenKhoa\par}
+\vspace{0.5cm}\rule{0.45\linewidth}{0.6pt}\par
+\vspace{1.5cm}
+{\Large\bfseries BÁO CÁO BÀI TẬP LỚN\par}
+\vspace{0.3cm}{\Large HỌC PHẦN KIỂM THỬ PHẦN MỀM\par}
+\vspace{1.2cm}
+{\LARGE\bfseries\color{ink} KIỂM THỬ TỰ ĐỘNG\\[0.2cm] LUỒNG GIÁO VIÊN CỦA ENGLISHHUB\\[0.2cm] BẰNG SELENIUM WEBDRIVER\par}
+\vspace{0.7cm}{\large Trọng tâm: giao bài, chấm và trả điểm bài tập tiếng Anh\par}
+\vspace{1.2cm}
+\begin{tabular}{ll}
+Giảng viên hướng dẫn: & \GiangVien\\
+Lớp học phần: & \LopHocPhan\\
+Nhóm thực hiện: & \NhomThucHien
+\end{tabular}
+\vspace{0.7cm}\par{\bfseries Sinh viên thực hiện\par}\vspace{0.2cm}
+\begin{tabular}{ll}\toprule Họ và tên & Mã sinh viên\\\midrule\ThanhVien\bottomrule\end{tabular}
+\vfill{\large \DiaDiem, năm \NamBaoCao\par}
+\end{titlepage}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\chapter*{Lời cảm ơn}\addcontentsline{toc}{chapter}{Lời cảm ơn}
+Nhóm chúng em xin cảm ơn giảng viên học phần Kiểm thử phần mềm đã hướng dẫn các kiến thức về phân tích yêu cầu, lập kế hoạch, thiết kế ca kiểm thử và đánh giá kết quả. Những kiến thức này là cơ sở để nhóm thực hiện chuyên đề kiểm thử tự động trên hệ thống EnglishHub.
+
+Nhóm sử dụng hệ thống và bộ kiểm thử đã xây dựng trong học phần Project 1 để nghiên cứu sâu luồng nghiệp vụ của giáo viên. Báo cáo tập trung vào khả năng kiểm chứng yêu cầu qua giao diện, đối chiếu dữ liệu được lưu và phân tích bằng chứng khi ca kiểm thử không đạt. Nhóm mong nhận được góp ý để tiếp tục hoàn thiện cách thiết kế và tổ chức kiểm thử.
+\chapter*{Tóm tắt báo cáo}\addcontentsline{toc}{chapter}{Tóm tắt báo cáo}
+EnglishHub là website quản lý bài tập và chấm chữa tiếng Anh cho bốn kỹ năng Writing, Speaking, Reading và Listening. Đề tài lựa chọn luồng Teacher làm đối tượng kiểm thử tự động; chuỗi giao bài--mở bài nộp--chấm và trả điểm là nội dung chính. Chức năng chấm trả điểm, đặc biệt việc lưu và hiển thị lại điểm/nhận xét, được phân tích sâu qua kỹ thuật hộp đen và bằng chứng UI/API.
+
+Bộ kiểm thử QA-29 sử dụng JavaScript, Node.js và Selenium WebDriver 4.35.0. Báo cáo phân tích lượt chạy đầy đủ có mã \pathref{qa29-2026-10-15T14-39-05-249Z}. Trong 51 ca, có 41 Pass, 7 Fail và 3 Blocked. Nhóm nghiệp vụ trọng tâm gồm 31 ca, đạt 26 Pass, 4 Fail và 1 Blocked; 20 ca còn lại cung cấp bối cảnh và kiểm tra bổ trợ cho vai trò giáo viên.
+
+Điểm đáng chú ý là QA29-010: API đọc lại điểm 7 và xác nhận nhận xét khớp, trong khi ô nhận xét trên giao diện trống khi mở lại. Báo cáo trình bày ca kiểm thử, bằng chứng và tiêu chí kiểm thử lại, đồng thời phân biệt lỗi quan sát được với giả thuyết về nguyên nhân. Các số liệu phản ánh bằng chứng lưu ngày 15/10/2026; việc biên soạn ngày 24/10/2026 không bao gồm một lượt chạy staging mới.
+\tableofcontents\listoftables\listoffigures
+\chapter*{Danh mục từ viết tắt}\addcontentsline{toc}{chapter}{Danh mục từ viết tắt}
+\begin{longtable}{P{2.2cm}P{4.7cm}P{7.2cm}}
+\toprule Từ viết tắt & Diễn giải & Ý nghĩa trong báo cáo\\\midrule\endhead
+AI & Artificial Intelligence & Dịch vụ hỗ trợ gợi ý chấm bài.\\
+API & Application Programming Interface & Giao diện gọi chức năng và đọc dữ liệu máy chủ.\\
+AUT & Application Under Test & Hệ thống EnglishHub được kiểm thử.\\
+DB & Database & Cơ sở dữ liệu lưu bài tập, bài nộp và kết quả chấm.\\
+DOM & Document Object Model & Cấu trúc phần tử giao diện mà Selenium thao tác.\\
+E2E & End-to-end & Kiểm thử một luồng qua nhiều thành phần hệ thống.\\
+FE / BE & Frontend / Backend & Tầng giao diện / tầng xử lý và API.\\
+POM & Page Object Model & Tổ chức thao tác giao diện qua các lớp trang.\\
+SRS & Software Requirements Specification & Tài liệu đặc tả yêu cầu phần mềm.\\
+TC & Test Case & Ca kiểm thử.\\
+TP / TSR & Test Plan / Test Summary Report & Kế hoạch / báo cáo tổng kết kiểm thử.\\
+UC / UI & Use Case / User Interface & Ca sử dụng / giao diện người dùng.\\\bottomrule
+\end{longtable}
+\clearpage\pagenumbering{arabic}
+\chapter*{Mở đầu}\addcontentsline{toc}{chapter}{Mở đầu}
+\section*{Lý do lựa chọn đề tài}
+Một thao tác lưu điểm có thể hiển thị thông báo thành công trong khi dữ liệu hiển thị lại không đầy đủ. Đối với phần mềm giáo dục, điểm số và nhận xét là kết quả nghiệp vụ quan trọng: sai sót có thể khiến giáo viên phải chấm lại hoặc học viên không hiểu nội dung cần cải thiện. Vì vậy, kiểm tra sâu một chức năng cần đi qua cả thao tác nhập, xử lý từ chối dữ liệu sai, lưu kết quả và đọc lại đúng đối tượng.
+
+Đề tài kế thừa EnglishHub từ học phần Project 1. Hệ thống có đặc tả, mã nguồn, bộ Selenium và bằng chứng thực thi sẵn có, cho phép liên kết lý thuyết kiểm thử với tình huống thực tế. Việc tái sử dụng dự án được thực hiện theo hướng phân tích riêng bài toán kiểm thử, có yêu cầu, dữ liệu, kết quả kỳ vọng và giới hạn kết luận rõ ràng.
+\section*{Mục tiêu và phạm vi}
+Mục tiêu là xây dựng báo cáo kiểm thử tự động cho luồng Teacher bằng Selenium, làm rõ cách thiết kế ca kiểm thử và phân tích kết quả trên staging. Trọng tâm chuyên sâu là chức năng \textbf{chấm và trả điểm bài tập}, đặt trong bối cảnh giao bài và xem bài nộp. Đăng nhập, lớp học, sổ điểm, phân quyền và hồ sơ cá nhân là các kiểm tra bổ trợ đã có trong suite.
+
+Báo cáo không đánh giá độ chính xác học thuật của AI, hiệu năng chịu tải, toàn bộ phân hệ Admin/Student hoặc mọi yêu cầu phi chức năng. Các thao tác học viên nộp bài trong dữ liệu nền được chuẩn bị qua API; suite này chưa chứng minh toàn bộ hành trình học viên bằng Selenium.
+\section*{Phương pháp và nguồn dữ liệu}
+Nhóm đối chiếu SRS và TP của nhóm 04, đặc tả use case, tài liệu FE bàn giao, mã giao diện Teacher, mã Selenium QA-29, ảnh và JSON của lượt chạy đầy đủ. Bài mẫu \pathref{baocao_hoanchinh.md} được dùng tham khảo bố cục; các nội dung shop quần áo và Postman được thay bằng nghiệp vụ, công cụ và số liệu phù hợp. Theo README dự án, nguồn PDF hiện hành được ưu tiên so với bản LaTeX kế hoạch cũ chưa xác nhận đồng bộ \cite{localindex,srs,tp,sample}.
+
+\chapter{Tổng quan về kiểm thử phần mềm}
+\section{Mục đích của kiểm thử}
+Kiểm thử phần mềm là hoạt động đánh giá sản phẩm thông qua kiểm tra tĩnh và thực thi có mục tiêu, nhằm phát hiện sai khác giữa hành vi thực tế với yêu cầu. Đối với đề tài này, một ca cần chỉ ra tiền điều kiện, dữ liệu đầu vào, thao tác, kết quả mong đợi và bằng chứng đánh giá.
+
+Chất lượng kết luận phụ thuộc vào độ mạnh của phép kiểm tra. Kiểm tra nút Lưu có thể bấm mới xác nhận khả năng tương tác. Kiểm tra thông báo thành công cho biết giao diện đã phản hồi. Mở lại đúng bài nộp và đối chiếu API cung cấp bằng chứng cho khả năng lưu và khôi phục dữ liệu. Đây là nguyên tắc xuyên suốt khi kiểm thử chấm trả điểm.
+\section{Sai sót, khiếm khuyết và biểu hiện lỗi}
+\begin{table}[H]\centering\caption{Các khái niệm được sử dụng khi phân tích lỗi}
+\begin{tabularx}{\linewidth}{P{2.7cm}Y Y}\toprule Khái niệm & Diễn giải & Ví dụ trong đề tài\\\midrule
+Sai sót & Nhầm lẫn trong phân tích hoặc lập trình. & Bỏ quên việc nạp nhận xét chính thức khi tải bài chấm.\\
+Khiếm khuyết & Điểm không phù hợp tồn tại trong sản phẩm hoặc tài liệu. & Logic đọc dữ liệu chưa khôi phục đầy đủ trường nhận xét.\\
+Biểu hiện lỗi & Hành vi sai quan sát được khi thực thi. & Nhận xét trống sau khi mở lại bài đã lưu.\\
+Lỗi bộ kiểm thử & Sai lệch nằm ở script, locator hoặc dữ liệu nền. & Trỏ sai học viên hoặc đợi một tab đăng nhập không còn trên UI.\\\bottomrule\end{tabularx}\end{table}
+Ví dụ về logic bị thiếu là hướng điều tra khi đọc mã nguồn; bằng chứng thực thi cần được kiểm tra độc lập trước khi kết luận nguyên nhân. Một kết quả Fail cũng có thể do mạng, môi trường triển khai hoặc điều kiện dữ liệu chưa đúng.
+\section{Các mức kiểm thử và vị trí của Selenium}
+Kiểm thử đơn vị đánh giá một hàm hoặc thành phần nhỏ; kiểm thử tích hợp đánh giá sự phối hợp giữa các thành phần; kiểm thử hệ thống đánh giá hành vi ứng dụng đã tích hợp; kiểm thử chấp nhận đánh giá mức đáp ứng nhu cầu sử dụng. QA-29 chủ yếu thực hiện kiểm thử hệ thống qua trình duyệt, có các luồng nối nhiều bước nghiệp vụ.
+
+Các lời gọi API dùng chuẩn bị dữ liệu và đối chiếu kết quả. Điều này tăng khả năng quan sát nhưng không biến ca Selenium thành bộ kiểm thử API độc lập. Việc đọc mã để giải thích assertion cũng không đồng nghĩa đã đo độ bao phủ nhánh hoặc câu lệnh.
+\section{Các loại kiểm thử được áp dụng}
+\begin{itemize}
+\item Chức năng: tạo bài, mở bài nộp, nhập điểm, lưu và xem lại.
+\item Dữ liệu sai: tiêu đề trống, lịch sai, điểm âm, điểm trống và vượt thang.
+\item Tính lưu giữ dữ liệu: mở lại bài hoặc form sau khi lưu, so UI và API.
+\item Phân quyền: dùng giáo viên không sở hữu tài nguyên và xác minh đúng danh tính/chủ sở hữu.
+\item Hồi quy và kiểm thử lại: chạy nhóm ca liên quan sau thay đổi và xác nhận riêng ca lỗi sau bản sửa.
+\end{itemize}
+\section{Kỹ thuật thiết kế ca kiểm thử}
+\subsection{Phân vùng tương đương}
+Đầu vào được chia thành các nhóm có kỳ vọng xử lý tương tự. Với điểm chính thức, các nhóm gồm số hợp lệ trong 0--10, số nhỏ hơn 0, số lớn hơn 10 và giá trị trống. Đại diện 7 dùng cho lưu điểm; 4.5 kiểm tra sửa điểm thập phân; $-1$, 11 và chuỗi rỗng đại diện các nhóm cần từ chối.
+\subsection{Phân tích giá trị biên}
+Hai đầu 0 và 10 cần kiểm tra riêng. Điểm 0 dễ bị diễn giải thành giá trị rỗng trong mã JavaScript dùng điều kiện truthy. Vì vậy, assertion phải xác minh ô nhập có giá trị trước khi chuyển sang số. Các giá trị sát biên hơn như $-0.5$ và 10.5 chưa có trong lượt chạy được chọn, được đưa vào kế hoạch bổ sung.
+\subsection{Bảng quyết định và chuyển trạng thái}
+Bảng quyết định xác định hành vi dựa trên tổ hợp điều kiện như đã có grading, điểm hợp lệ và lưu thành công. Mô hình chuyển trạng thái giúp kiểm tra nháp, xuất bản, đóng bài hoặc kết quả chấm trước/sau lưu. Cần mô tả riêng trạng thái bài tập và trạng thái bài nộp.
+
+\chapter{Phân tích nghiệp vụ và yêu cầu kiểm thử}
+\section{Luồng Teacher được lựa chọn}
+Teacher truy cập lớp được phân công, quản lý bài, xem bài đã nộp, chấm và trả điểm. Chuỗi nghiệp vụ là: đăng nhập $\rightarrow$ chọn lớp/bài $\rightarrow$ tạo hoặc xuất bản $\rightarrow$ xem bài nộp $\rightarrow$ nhập điểm/nhận xét $\rightarrow$ lưu $\rightarrow$ mở lại. Bài nộp được chuẩn bị trước để tập trung vào hành vi giáo viên.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.5cm,box/.style={draw=ink,rounded corners,fill=pale,text width=9.3cm,align=center,minimum height=0.75cm,font=\small},arr/.style={-{Latex},thick,color=ink}]
+\node[box](a){Đăng nhập Teacher, xác nhận đúng vai trò};
+\node[box,below=of a](b){Mở lớp / danh sách bài tập};
+\node[box,below=of b](c){Tạo hoặc chỉnh sửa bài; lưu nháp / xuất bản};
+\node[box,below=of c](d){Chọn đúng bài nộp của học viên QA};
+\node[box,below=of d](e){Nhập điểm và nhận xét; từ chối dữ liệu sai};
+\node[box,below=of e](f){Lưu và trả điểm; đọc lại dữ liệu qua API};
+\node[box,below=of f](g){Mở lại UI; đối chiếu điểm và nguyên văn nhận xét};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f,f/g}\draw[arr](\x)--(\y);
+\end{tikzpicture}\caption{Luồng Teacher và vị trí đối chiếu kết quả}\label{fig:flow}\end{figure}
+\section{Đặc tả chức năng trọng tâm: chấm và trả điểm}
+\begin{longtable}{P{3.1cm}P{11.3cm}}
+\caption{Đặc tả rút gọn chức năng chấm và trả điểm}\\\toprule Thành phần & Nội dung\\\midrule\endhead
+Nguồn & SRS mục 3.4.24 (UC024), 3.4.25 (UC025), 3.4.31 (UC031); hành vi màn hình chấm \cite{srs,frontend}.\\
+Tác nhân & Giáo viên được phân công lớp, tài khoản có vai trò Teacher.\\
+Tiền điều kiện & Đã đăng nhập; bài tập/bài nộp tồn tại; học viên QA trong lớp; có grading tương ứng.\\
+Đầu vào & Điểm chính thức và nhận xét; ví dụ điểm 7, nhận xét có mã run duy nhất.\\
+Luồng chính & Chọn học viên đã nộp; nhập điểm/nhận xét; Lưu \& Gửi điểm; rời màn hình; mở lại cùng bài nộp.\\
+Nhánh dữ liệu sai & Điểm âm, vượt 10 hoặc trống bị từ chối; ca có readback phải xác nhận điểm và nhận xét cũ không đổi.\\
+Nhánh sửa điểm & Sửa điểm đã chấm thành 4.5; mở lại và đọc API xác nhận giá trị mới.\\
+Hậu điều kiện kiểm chứng & Điểm UI/API khớp; riêng QA29-010 yêu cầu nguyên văn nhận xét hiển thị lại.\\
+Hậu điều kiện cần thêm ca & SRS còn yêu cầu trạng thái đã chấm và thông báo cho học viên. Assertion hiện có chưa xác minh đầy đủ hai nội dung này.\\\bottomrule
+\end{longtable}
+\section{Quy tắc nghiệp vụ và cách diễn giải}
+\begin{table}[H]\centering\caption{Quy tắc được chuyển thành điều kiện kiểm thử}
+\begin{tabularx}{\linewidth}{P{1.4cm}Y P{4.7cm}}\toprule Mã & Quy tắc / điều kiện & Nguồn và giới hạn\\\midrule
+BR01 & Tiêu đề bài không được trống. & Validation FE; QA29-006.\\
+BR02 & Có thể lưu nháp hoặc xuất bản. & UC012--UC013; DRAFT / PUBLISHED.\\
+BR03 & Hạn nộp trước ngày mở bị từ chối. & QA29-020; chưa kiểm tra bằng nhau.\\
+BR04 & Điểm chính thức thuộc 0--10. & Validation FE; fixture maxScore=10.\\
+BR05 & Điểm/nhận xét đã lưu đọc lại đúng. & UC024/UC031; oracle UI và API.\\
+BR06 & Giáo viên không phụ trách không được đọc tài nguyên ngoài quyền. & UC010; hồ sơ QA29-039 xác nhận expected.\\
+BR07 & AI hỗ trợ giáo viên quyết định kết quả cuối. & UC025; không đánh giá chất lượng học thuật AI.\\\bottomrule\end{tabularx}\end{table}
+Cấu hình \code{QA29\_SCORE} của suite yêu cầu bước 0.5. Đây là điều kiện dữ liệu kiểm thử; validation FE được khảo sát chỉ kiểm tra là số và thuộc 0--10. Báo cáo không suy diễn rằng mọi điểm ngoài bước 0.5 đều bị sản phẩm từ chối.
+
+Giá trị API \code{PUBLISHED} và nhãn UI ``Open/Đang mở'' là hai cách biểu diễn khác nhau. Assertion kiểm tra đúng trường hoặc nhãn tương ứng, tránh trộn trạng thái hiển thị với enum API.
+\section{Ma trận truy vết yêu cầu}
+Các mã R-xx do báo cáo đặt để liên kết yêu cầu với QA29, không phải mã chính thức của SRS.
+\begin{longtable}{P{1.1cm}P{5.8cm}P{2.7cm}P{4.2cm}}
+\caption{Truy vết yêu cầu với ca kiểm thử}\\\toprule Mã & Yêu cầu kiểm thử & Nguồn & QA29 liên quan\\\midrule\endhead
+R01 & Đúng vai trò Teacher, kết thúc phiên. & UC001--002 & 001, 047\\
+R02 & Tìm đúng bài/lớp để chấm. & UC010--011 & 002, 005, 022\\
+R03 & Tiêu đề rỗng bị từ chối; hủy không tạo bài. & UC012; FE & 006, 049\\
+R04 & Lưu nháp/xuất bản theo kỹ năng. & UC012--013 & 007--008, 011--013, 018\\
+R05 & Preview giữ dữ liệu đang soạn. & FE bàn giao & 014--017\\
+R06 & Lưu lịch hợp lệ, từ chối lịch sai, đóng bài. & UC013--014 & 019--021\\
+R07 & Mở đúng bài nộp và lọc trạng thái. & UC024; FE & 009--010, 023\\
+R08 & Điểm hợp lệ, dữ liệu không đổi khi bị từ chối. & UC024; FE & 009, 024--028\\
+R09 & Đọc lại điểm/nhận xét chính thức. & UC024, 031 & 010; 024--031 chỉ kiểm tra điểm\\
+R10 & Chấm thủ công bốn kỹ năng. & UC024; FE & 010, 029--031\\
+R11 & Gợi ý AI và nhánh không hỗ trợ. & UC025--027; suite & 032--033\\
+R12 & Sổ điểm, thành viên và export. & UC031, 036 & 003--004, 034--038\\
+R13 & Quyền với tài nguyên giáo viên khác. & UC010; hồ sơ quyền & 039--040\\
+R14 & Hồ sơ/cài đặt, bảo mật, điều hướng phụ. & UC003; FE & 041--046, 048, 050--051\\\bottomrule
+\end{longtable}
+Có ca liên quan không chứng minh toàn bộ UC đã được bao phủ. UC024 còn có lưu nháp chấm, trạng thái và thông báo; QA29-010 chỉ xác minh luồng lưu/trả điểm và đọc lại điểm/nhận xét của đối tượng QA.
+
+\chapter{Kiểm thử tự động với Selenium WebDriver}
+\section{Vai trò của Selenium}
+Selenium WebDriver điều khiển trình duyệt và tương tác với ứng dụng thông qua các ràng buộc ngôn ngữ lập trình cùng driver của trình duyệt. Trong QA-29, JavaScript thao tác Chrome hoặc Edge, tìm phần tử, nhập dữ liệu, bấm nút và đọc giá trị để đánh giá kết quả \cite{selenium-webdriver}.
+
+Suite dùng \code{selenium-webdriver} phiên bản 4.35.0 trong \pathref{QA-28/package.json}. Đây là bộ Node.js có runner riêng. TP đề cập Selenium/TestNG ở mức kế hoạch, nhưng phần thực nghiệm QA-29 dùng Node.js, không có TestNG trong luồng chạy \cite{tp,qa-source}.
+\section{Kiến trúc bộ kiểm thử}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.5cm,box/.style={draw=ink,rounded corners,fill=pale,text width=11.8cm,align=center,minimum height=0.85cm,font=\small},arr/.style={-{Latex},thick,color=ink}]
+\node[box](a){Runner: cấu hình, khóa run, chuẩn bị fixture, điều phối và lưu report};
+\node[box,below=of a](b){Registry cases.js / expanded-cases.js: ID, bước, expected và hàm chạy};
+\node[box,below=of b](c){TeacherPage / TeacherExtendedPage / LoginPage: thao tác và assertion};
+\node[box,below=of c](d){Selenium WebDriver $\rightarrow$ Chrome/Edge $\rightarrow$ UI EnglishHub};
+\node[box,below=of d](e){API helper: chuẩn bị, đọc lại dữ liệu; reporter: JSON, HTML và ảnh};
+\foreach \x/\y in {a/b,b/c,c/d,d/e}\draw[arr](\x)--(\y);
+\end{tikzpicture}\caption{Các thành phần chính của framework QA-29}\end{figure}
+\begin{table}[H]\centering\caption{Trách nhiệm các tệp Selenium}
+\begin{tabularx}{\linewidth}{P{5.3cm}Y}\toprule Tệp / thành phần & Trách nhiệm\\\midrule
+\pathref{src/run-teacher.js} & Tạo run, dọn dữ liệu QA, chuẩn bị fixture, mở session mới từng ca và ghi kết quả ngay sau ca.\\
+\pathref{src/driver.js} & Cấu hình trình duyệt, headless, thư mục tải và timeout; implicit wait bằng 0.\\
+\pathref{src/pages/BasePage.js} & Chờ phần tử, click và hỗ trợ chế độ quan sát.\\
+\pathref{src/pages/TeacherPage.js} & Tìm lớp/bài, mở bài nộp, tạo Writing, nhập điểm và kiểm tra đọc lại.\\
+\pathref{src/pages/TeacherExtendedPage.js} & Bốn kỹ năng, biên điểm, API readback, AI, export, quyền và hồ sơ.\\
+\pathref{src/teacher/cases.js}, \pathref{expanded-cases.js} & Khai báo 10 ca nền và 41 ca mở rộng.\\
+\pathref{src/teacher/report.js} & HTML, JSON, JUnit, evidence và triage.\\\bottomrule\end{tabularx}\end{table}
+POM gom hiểu biết cấu trúc trang vào một nơi, giảm lặp thao tác và giảm vị trí phải sửa khi UI thay đổi \cite{selenium-pom}. Trong mã hiện có, nhiều assertion cũng nằm trong lớp Page Object; đây là tổ chức theo hướng POM, chưa tách hoàn toàn thao tác trang với phép đánh giá. Có thể tiếp tục tách assertion nghiệp vụ thành lớp kiểm chứng riêng để thuận tiện bảo trì.
+\section{Locator và nhập liệu}
+Suite dùng CSS selector cho vùng có lớp CSS đặc thù, XPath cho văn bản nút hoặc thẻ bài có tiêu đề khớp chính xác. Tên lớp, bài và học viên QA phải xác định duy nhất đối tượng trước thao tác. Hàm \code{literal()} xử lý chuỗi XPath có dấu nháy.
+
+Với input React, \code{fill()} dùng Ctrl+A, Backspace và \code{sendKeys}, rồi chờ thuộc tính \code{value} đúng yêu cầu. Với \code{datetime-local}, script dùng setter gốc của input và sự kiện input để đồng bộ trạng thái React. Việc gán thời gian hỗ trợ nhập liệu; kết quả nghiệp vụ vẫn được kiểm tra qua UI/API.
+\section{Chiến lược chờ}
+Explicit wait lặp kiểm tra điều kiện và tiếp tục ngay khi điều kiện đạt. Tài liệu Selenium lưu ý việc trộn implicit wait và explicit wait có thể làm thời gian chờ khó dự đoán \cite{selenium-waits}. QA-29 đặt implicit wait bằng 0; các điều kiện gồm hiển thị, enabled, URL hoặc giá trị trường.
+\begin{table}[H]\centering\caption{Các nhóm thời gian chờ}
+\begin{tabularx}{\linewidth}{P{4.3cm}P{2.8cm}Y}\toprule Nhóm & Giới hạn & Điều kiện tiếp tục\\\midrule
+Thao tác/điều hướng & Mặc định 30 giây & Phần tử/URL/giá trị trường đúng yêu cầu.\\
+Dữ liệu danh sách/sổ điểm & Mặc định 180 giây & Đúng lớp, bài hoặc bảng cần kiểm tra hiển thị.\\
+AI Writing & 60 giây & API có aiFeedback và suggestedScore.\\
+Tải file export & 60 giây & Có file hoàn tất, không còn file tải tạm.\\
+Quan sát & Mặc định 2.5 giây/bước & Làm chậm để xem; không thay thế explicit wait.\\\bottomrule\end{tabularx}\end{table}
+Timeout 180 giây là giới hạn chờ dữ liệu của harness, không phải tiêu chí hiệu năng sản phẩm đã được nghiệm thu. Evidence ghi thời gian thực tế và READY/FAILED; hết thời gian không tự được tính Pass.
+\section{Oracle: tiêu chí xác định kết quả đúng}
+Oracle UI đọc URL, văn bản, input và trạng thái form. Oracle API đọc \code{finalScore}, \code{finalFeedback}, kỹ năng module hoặc \code{closeAt}. Với dữ liệu sai, so sánh trước/sau giúp phát hiện tình huống UI báo lỗi nhưng máy chủ vẫn thay đổi dữ liệu.
+
+Hai oracle bổ sung cho nhau. API readback không thay thế mở lại UI; UI đúng cũng không chứng minh mọi bản ghi DB đều đúng. Báo cáo không dùng truy vấn DB trực tiếp. ``API đã lưu'' được hiểu là dữ liệu phản hồi khi đọc lại endpoint của ứng dụng.
+\section{Vòng đời dữ liệu và bằng chứng}
+Mỗi run được khóa để tránh hai suite cùng sửa fixture. Runner dọn dữ liệu đúng mẫu QA và đúng chủ sở hữu trước khi chuẩn bị lại. Bài nền gồm lớp, giáo viên, học viên, Writing và bài nộp; phần mở rộng thêm ba kỹ năng khác, giáo viên ngoài lớp và tài khoản hồ sơ riêng.
+
+Mỗi ca mở browser session mới nhưng có thể dùng chung bài chấm trên server. QA29-024 đến QA29-028 thay đổi cùng kết quả Writing theo thứ tự; cô lập trình duyệt không đồng nghĩa cô lập dữ liệu. Chạy riêng ca sau cần xác minh tiền điều kiện.
+
+Reporter lưu ảnh cuối ca, URL, thời gian, JSON, API method/endpoint/status và lỗi khôi phục. Run có \pathref{source-snapshot/src/} và SHA-256 trong summary để đối chiếu phiên bản script. Fail tạo bản soạn issue, chưa tự đăng issue lên tracker.
+
+\chapter{Giới thiệu hệ thống EnglishHub}
+\section{Bối cảnh và mục tiêu}
+EnglishHub hỗ trợ quản lý bài tập và chấm chữa tiếng Anh theo lớp. Ba tác nhân là Admin, Teacher và Student. Admin quản lý tài khoản/lớp; Teacher giao bài, theo dõi bài nộp, chấm và xem kết quả; Student làm, nộp bài và xem phần chữa. SRS mô tả 36 use case toàn hệ thống \cite{srs}.
+
+Báo cáo chọn một luồng Teacher để phân tích sâu. Tạo/sửa/xóa lớp của Admin không được đưa vào như chức năng Teacher đã kiểm thử; API Admin trong fixture chỉ phục vụ chuẩn bị và xác minh dữ liệu.
+\section{Kiến trúc và công nghệ}
+Theo SRS, frontend dùng React/TypeScript, Vite; backend Java/Spring Boot; dữ liệu PostgreSQL và migration Flyway. Mã hiện có xác nhận React và Java 21. Phiên bản checkout local mô tả nguồn được khảo sát, chưa chứng minh đó là phiên bản đang triển khai trên staging \cite{srs,frontend}.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=0.5cm,box/.style={draw=ink,fill=pale,rounded corners,text width=9.5cm,align=center,minimum height=0.8cm,font=\small},arr/.style={-{Latex},thick,color=ink}]
+\node[box](a){Trình duyệt giáo viên -- React / TypeScript};
+\node[box,below=of a](b){REST API -- Java / Spring Boot};
+\node[box,below=of b](c){PostgreSQL và lưu trữ tệp bài làm};
+\node[box,below=of c](d){Dịch vụ AI hỗ trợ phân tích và gợi ý chấm};
+\draw[arr](a)--(b);\draw[arr](b)--(c);
+\draw[arr](b.east)--++(1.3,0)|-(d.east);
+\end{tikzpicture}\caption{Các thành phần liên quan đến luồng Teacher}\end{figure}
+Sơ đồ chỉ khái quát vị trí dữ liệu/dịch vụ. Selenium thao tác frontend; API helper gọi backend để thiết lập và đối chiếu đối tượng QA.
+\section{Màn hình liên quan}
+\begin{longtable}{P{4.4cm}P{5.6cm}P{4.0cm}}
+\caption{Màn hình, đường dẫn và mục đích kiểm thử}\\\toprule Màn hình & Route & Mục đích\\\midrule\endhead
+Tổng quan & \pathref{/teacher/dashboard} & Xác nhận vai trò.\\
+Lớp học của tôi & \pathref{/teacher/classes} & Tìm lớp được phân công.\\
+Tiến độ/bảng điểm & \pathref{/teacher/classes/:id/progress} & Xem điểm và báo cáo.\\
+Quản lý bài tập & \pathref{/teacher/assignments} & Tìm, lọc, tạo, mở bài.\\
+Tạo bài tập & \pathref{/teacher/assignments/create} & Nội dung, kỹ năng, lịch và trạng thái.\\
+Chi tiết bài & \pathref{/teacher/assignments/:id} & Bài nộp theo học viên.\\
+Chỉnh sửa & \pathref{/teacher/assignments/:id/edit} & Đọc lại nội dung đã lưu.\\
+Chấm bài nộp & \pathref{/teacher/assignments/:id/submissions/:studentId} & Nhập và mở lại điểm/nhận xét.\\
+Ngân hàng đề & \pathref{/teacher/exam-bank} & Điều hướng/modal giao nhanh khi truy cập được.\\\bottomrule\end{longtable}
+\section{Dữ liệu liên quan đến kiểm thử}
+Các đối tượng tối thiểu gồm Class, Assignment, Module, Submission, SubmissionModule và Grading. Assignment thuộc lớp; Module chứa nội dung/kỹ năng; Submission là bài nộp học viên; Grading chứa dữ liệu chấm. Cần gắn đúng ID bài, học viên và grading để tránh đọc nhầm dữ liệu có nội dung giống nhau.
+
+Trong run được chọn: lớp nền ID 120, bài Writing 1444, học viên 12; QA29-010 đọc grading 1739. Đây là ID lịch sử của fixture, có thể không còn tồn tại sau cleanup. Khi tái hiện, dùng fixture tương đương và ID mới.
+
+\chapter{Lập kế hoạch kiểm thử}
+\section{Phạm vi và tiêu chí lựa chọn}
+Tập trọng tâm gồm QA29-005 đến QA29-033, QA29-038 và QA29-049: 31 ca về bài tập, bài nộp, chấm, AI và export danh sách bài nộp. Tập bổ trợ gồm 20 ca còn lại về phiên đăng nhập, lớp, báo cáo, quyền, hồ sơ và điều hướng phụ.
+
+Phần chuyên sâu là QA29-009, QA29-010 và QA29-023 đến QA29-028: đúng bài nộp, từ chối điểm sai, biên, sửa điểm và nhận xét khi mở lại. Ba kỹ năng khác kiểm tra chấm thủ công, không thay cho kiểm thử thuật toán tự động Reading/Listening của SRS.
+\section{Mục tiêu và ưu tiên}
+\begin{table}[H]\centering\caption{Ưu tiên phân tích của chuyên đề}
+\begin{tabularx}{\linewidth}{P{1.5cm}Y Y}\toprule Mức & Nội dung & Lý do\\\midrule
+P1 & Đúng vai trò/bài nộp; lưu điểm/nhận xét; quyền. & Ảnh hưởng kết quả học tập và phạm vi dữ liệu.\\
+P2 & Điểm biên/sai; nháp/xuất bản; lịch; bốn kỹ năng. & Tránh ghi sai dữ liệu và gián đoạn giao/chấm bài.\\
+P3 & Preview, bộ lọc, export, báo cáo, điều hướng phụ. & Tăng tính thuận tiện và nhất quán.\\\bottomrule\end{tabularx}\end{table}
+Đây là ưu tiên phân tích; ưu tiên xử lý từng issue cần xác nhận theo TP và ảnh hưởng thực tế, không tự thay đổi mức trên tracker.
+\section{Môi trường và công cụ}
+\begin{longtable}{P{3.8cm}P{5.5cm}P{4.7cm}}
+\caption{Môi trường có bằng chứng và cấu hình cần thiết}\\\toprule Thành phần & Giá trị / yêu cầu & Mức xác nhận\\\midrule\endhead
+Frontend & \url{https://staging.hotung9108.me} & Ghi trong summary.\\
+API & \url{https://api-staging.hotung9108.me/api/v1} & Helper/hồ sơ lỗi; staging.\\
+Trình duyệt & Chrome 155.0.8059.41, headless & Cả 51 ca ghi cùng phiên bản.\\
+Kích thước cửa sổ & 1440 $\times$ 1000 & Tham số driver; viewport ảnh có thể khác.\\
+Selenium & selenium-webdriver 4.35.0 & package.json.\\
+Runtime & JavaScript ES modules; Node.js $\geq$ 22 & Ràng buộc package; Node thực chạy không ghi trong summary.\\
+Hệ điều hành & Windows theo launcher/hướng dẫn & Chưa có build OS/CPU/RAM trong summary.\\
+Edge & Có hỗ trợ cấu hình & Chưa có bằng chứng run Edge trong số liệu này.\\
+Build FE/BE & Chưa xác minh SHA triển khai & Cần bổ sung ở retest.\\\bottomrule\end{longtable}
+\section{Tài nguyên và dữ liệu}
+\begin{table}[H]\centering\caption{Vai trò của tài khoản và dữ liệu QA}
+\begin{tabularx}{\linewidth}{P{3.0cm}Y}\toprule Đối tượng & Sử dụng\\\midrule
+Teacher chính & Thao tác nghiệp vụ.\\
+Admin QA & Chuẩn bị lớp/tài khoản, xác minh chủ sở hữu.\\
+Student QA & Tạo bài nộp làm tiền điều kiện.\\
+Teacher ngoài lớp & Tài nguyên ngoài quyền.\\
+Tài khoản profile riêng & Đổi điện thoại/mật khẩu và khôi phục.\\
+Nội dung & Tiêu đề/nhận xét có mã run, PDF Writing và WAV QA.\\\bottomrule\end{tabularx}\end{table}
+WAV giả lập chỉ đưa bài Speaking tới trạng thái chấm được, không dùng đánh giá phát âm hoặc AI speech. Tên bài/văn bản QA dùng xác định đúng đối tượng.
+\section{Điều kiện bắt đầu, dừng và hoàn tất}
+\subsection{Bắt đầu}
+Cấu hình staging hợp lệ; tài khoản QA đăng nhập được; cleanup và fixture thành công; ledger/tên lớp-bài-học viên khớp; không có run khác dùng cùng dữ liệu; trình duyệt/driver khởi động được. Ca mở rộng thiếu fixture phải ghi rõ Blocked hoặc lỗi setup.
+\subsection{Dừng và tiếp tục}
+Cleanup hoặc chuẩn bị nền thất bại thì runner dừng trước Selenium. Trong vòng lặp, một ca lỗi được ghi và tiếp tục ca sau khi có thể. Dừng giữa chừng ghi Aborted; ca chưa chạy không tính Pass. Khi môi trường phục hồi, tạo run mới và giữ bằng chứng cũ.
+\subsection{Tiêu chí hoàn tất đề xuất}
+\begin{enumerate}
+\item Ca P1/P2 của chấm/trả điểm chạy đủ trên build xác định.
+\item QA29-010 đạt UI/API; điểm 0, 10, 4.5 đọc lại đúng; điểm sai không thay đổi grading.
+\item Lỗi quan trọng có hồ sơ và được xử lý hoặc có quyết định chấp nhận; Blocked được giải quyết hoặc thống nhất ngoài phạm vi nghiệm thu.
+\item Có report, ảnh, readback và danh sách yêu cầu chưa kiểm chứng.
+\end{enumerate}
+Đây là tiêu chí chuyên đề, không thay tiêu chí nghiệm thu toàn dự án. Run hiện tại chưa đạt vì QA29-010 và các nhánh khác còn Fail/Blocked.
+\section{Xử lý lỗi và kiểm thử lại}
+Tester đối chiếu dữ liệu, locator và môi trường trước khi lập lỗi. Hồ sơ gồm TC, tiền điều kiện, bước tái hiện, expected/actual, ảnh và JSON. Sau bản sửa, chạy riêng ca lỗi với fixture hợp lệ, rồi hồi quy ca liên quan. Giữ kết quả run cũ; hồ sơ issue local không chứng minh đã đăng hoặc đóng issue trên tracker \cite{tp,issues}.
+
+\chapter{Phân tích và thiết kế ca kiểm thử}
+\section{Phân vùng dữ liệu chấm điểm}
+\begin{longtable}{P{1.1cm}P{3.2cm}P{2.1cm}P{4.8cm}P{2.4cm}}
+\caption{Phân vùng tương đương cho điểm chính thức}\\\toprule Mã & Phân vùng & Đại diện & Kết quả kỳ vọng & QA29\\\midrule\endhead
+EP1 & Số thuộc $[0,10]$ & 7; 4.5 & Lưu và đọc lại đúng. & 010, 028\\
+EP2 & Số nhỏ hơn 0 & $-1$ & Từ chối; API không đổi. & 026\\
+EP3 & Số lớn hơn 10 & 11 & Báo lỗi; ở lại editor. & 009\\
+EP4 & Không có giá trị & Chuỗi rỗng & Từ chối; API không đổi. & 027\\
+EP5 & Văn bản bất thường & abc; ký hiệu & Bổ sung kiểm tra control và trạng thái gửi. & Chưa chạy riêng\\\bottomrule\end{longtable}
+QA29-009 chỉ kiểm tra thông báo và URL khi nhập 11; không so API trước/sau. Kết quả Pass của 009 không được mô tả mạnh bằng 026/027, vốn có đối chiếu điểm và nhận xét đã lưu.
+\section{Giá trị biên và khoảng trống bao phủ}
+\begin{table}[H]\centering\caption{Giá trị biên của thang điểm 0--10}
+\begin{tabularx}{\linewidth}{P{1.6cm}P{2.8cm}Y P{3.0cm}}\toprule Giá trị & Ý nghĩa & Phép kiểm tra & Trạng thái\\\midrule
+$-1$ & Ngoài biên dưới & Từ chối, API không đổi. & 026: \pass\\
+0 & Đúng biên dưới & Input khác rỗng; UI/API bằng 0. & 024: \pass\\
+0.5 & Gần biên dưới & Đề xuất kiểm tra thêm. & Chưa chạy\\
+4.5 & Thập phân hợp lệ & Lưu sửa và mở lại. & 028: \pass\\
+9.5 & Gần biên trên & Đề xuất kiểm tra thêm. & Chưa chạy\\
+10 & Đúng biên trên & UI/API bằng 10. & 025: \pass\\
+11 & Ngoài biên trên & Báo lỗi, giữ editor. & 009: \pass\\\bottomrule\end{tabularx}\end{table}
+Bộ hiện tại kiểm tra hai biên và đại diện ngoài biên; chưa đầy đủ mọi bước số thực có thể nhập. Với lịch nộp, có lịch hợp lệ và hạn trước ngày mở, chưa có bằng chứng cho bằng nhau, chênh một phút hoặc thay múi giờ.
+\section{Bảng quyết định lưu kết quả chấm}
+\begin{table}[H]\centering\caption{Bảng quyết định của thao tác lưu/trả điểm}
+\small\begin{tabularx}{\linewidth}{Y P{1.6cm}P{2.0cm}P{2.3cm}P{1.8cm}}\toprule Điều kiện / hành động & D1 & D2 & D3 & D4\\\midrule
+Có grading hợp lệ & Có & Có & Có & Không\\
+Điểm là số thuộc $[0,10]$ & Có & Không & Có & --\\
+API lưu thành công & Có & -- & Không & --\\\midrule
+Gửi yêu cầu lưu & Có & Không & Có & Không\\
+Thông báo lỗi & Không & Có & Có & Có\\
+Đọc lại dữ liệu & Khớp & Không đổi & Cần kiểm tra lưu dở & Không áp dụng\\
+Ca hiện có & 010, 024--031 & 009, 026--027 & Bổ sung & Bổ sung\\\bottomrule\end{tabularx}\end{table}
+``--'' là điều kiện không cần xét. Hai nhánh lỗi API lưu và thiếu grading được suy ra từ logic màn hình để đề xuất, chưa thuộc 51 ca đã chạy.
+\section{Mô hình chuyển trạng thái}
+\begin{table}[H]\centering\caption{Chuyển trạng thái và mức kiểm chứng}
+\begin{tabularx}{\linewidth}{P{3.1cm}P{3.2cm}Y}\toprule Trước $\rightarrow$ sau & Kích hoạt & Ca và giới hạn\\\midrule
+Chưa có bài $\rightarrow$ DRAFT & Lưu nháp & 007 đọc lại trạng thái/nội dung Writing.\\
+Chưa có bài $\rightarrow$ PUBLISHED & Giao bài & 008 kiểm tra nhãn Open; 011--013 đọc API.\\
+DRAFT $\rightarrow$ PUBLISHED & Sửa/xuất bản & 018 so tiêu đề, instructions, status API.\\
+PUBLISHED $\rightarrow$ CLOSED & Đóng bài & 021 Blocked vì thiếu control.\\
+Điểm cũ $\rightarrow$ điểm mới & Lưu/trả điểm & 010, 024--031 kiểm tra dữ liệu; không khẳng định mọi enum trạng thái bài nộp.\\
+Dữ liệu sai $\rightarrow$ giữ nguyên & Gửi điểm sai & 026/027 so API trước/sau; 009 chỉ UI.\\\bottomrule\end{tabularx}\end{table}
+\section{Dữ liệu và tiền điều kiện chung}
+Mỗi ca có session mới và xác nhận Teacher. Ca chấm yêu cầu module đã nộp và grading truy cập được. Nhận xét có mã run để tránh dữ liệu cũ vô tình làm phép so sánh đạt. Ca validation đọc dữ liệu trước thao tác để có đối chứng.
+
+API setup giảm các thao tác UI không liên quan nhưng tạo phụ thuộc vào điều kiện API. Một lỗi trước khi mở editor, như QA29-032/033, phải được mô tả đúng phase thay vì kết luận nút AI trên UI hỏng.
+\section{Các ca chuyên sâu của chức năng chấm và trả điểm}
+Các ca sau dùng run chính, mô tả đúng thao tác và assertion hiện có. Chi tiết đầy đủ 51 ca nằm ở phụ lục.
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\subsection{QA29-009: Từ chối điểm vượt thang}
+\begin{tabularx}{\linewidth}{P{2.9cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Tiền điều kiện & Bài Writing và bài nộp truy cập được.\\
+Dữ liệu & Điểm 11.\\
+Thực hiện & 1. Mở đúng bài nộp, nhập 11. 2. Bấm Lưu \& Gửi điểm, chờ thông báo lỗi. 3. So URL trước/sau.\\
+Kỳ vọng & Có thông báo từ chối và vẫn ở editor; chưa so API trước/sau.\\
+Thực tế & UI từ chối đầu vào, đạt assertion hiện có.\\
+Kết quả & \pass\\\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\subsection{QA29-010: Lưu điểm/nhận xét và mở lại}
+\begin{tabularx}{\linewidth}{P{2.9cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Tiền điều kiện & Có grading của bài nộp Writing QA.\\
+Dữ liệu & Điểm 7; nhận xét QA chứa mã run.\\
+Thực hiện & 1. Mở bài nộp, nhập điểm và nhận xét. 2. Lưu \& Gửi điểm, chờ trở về chi tiết. 3. Đọc GET /gradings/1739 để so dữ liệu đã lưu. 4. Mở lại cùng bài nộp, so ô điểm và nguyên văn nhận xét sau explicit wait.\\
+Kỳ vọng & UI/API khớp điểm và nguyên văn nhận xét.\\
+Thực tế & API finalScore=7, expectedScore=7, feedbackMatches=true; điểm UI đúng nhưng nhận xét rỗng. Ca Fail.\\
+Kết quả & \fail\\\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\subsection{QA29-023: Lọc đã nộp/chưa nộp}
+\begin{tabularx}{\linewidth}{P{2.9cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Tiền điều kiện & Học viên QA đã nộp bài nền.\\
+Dữ liệu & Bộ lọc Đã nộp bài / Chưa nộp bài.\\
+Thực hiện & 1. Mở chi tiết Writing. 2. Lọc Đã nộp và tìm học viên QA. 3. Lọc Chưa nộp, kiểm tra học viên đó không xuất hiện.\\
+Kỳ vọng & QA nằm trong nhóm đã nộp, không thuộc nhóm chưa nộp.\\
+Thực tế & Đạt trên dữ liệu đã nộp; chưa chứng minh mọi trạng thái roster.\\
+Kết quả & \pass\\\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\subsection{QA29-024: Chấm điểm bằng 0}
+\begin{tabularx}{\linewidth}{P{2.9cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Tiền điều kiện & Bài nộp Writing sửa điểm được.\\
+Dữ liệu & Điểm 0.\\
+Thực hiện & 1. Mở bài, lưu 0 và nhận xét QA. 2. Mở lại, kiểm tra value ô điểm khác rỗng. 3. So số UI với 0, đọc finalScore API.\\
+Kỳ vọng & UI không rỗng; uiScore=0, apiScore=0.\\
+Thực tế & Evidence expectedScore=0, uiScore=0, apiScore=0; chưa kiểm tra nguyên văn nhận xét trong ca này.\\
+Kết quả & \pass\\\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\subsection{QA29-025: Chấm điểm bằng 10}
+\begin{tabularx}{\linewidth}{P{2.9cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Tiền điều kiện & Bài nộp Writing sửa điểm được.\\
+Dữ liệu & Điểm 10.\\
+Thực hiện & 1. Lưu điểm 10 và nhận xét QA. 2. Mở lại, kiểm tra ô điểm có dữ liệu và bằng 10. 3. Đọc grading API và so finalScore.\\
+Kỳ vọng & UI/API bằng 10.\\
+Thực tế & Evidence uiScore=10, apiScore=10, ca đạt.\\
+Kết quả & \pass\\\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\subsection{QA29-026: Từ chối điểm âm, giữ dữ liệu}
+\begin{tabularx}{\linewidth}{P{2.9cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Tiền điều kiện & Có kết quả trước đó; điểm trước ca trong run là 10.\\
+Dữ liệu & Điểm -1.\\
+Thực hiện & 1. Đọc điểm/nhận xét trước thao tác. 2. Nhập -1, kiểm tra input thực sự chứa -1. 3. Bấm lưu, kiểm tra native validation hoặc thông báo ứng dụng, vẫn ở editor. 4. Đọc API sau, so điểm và nhận xét.\\
+Kỳ vọng & Từ chối, finalScore/finalFeedback không đổi.\\
+Thực tế & beforeScore=10, afterScore=10, feedbackUnchanged=true.\\
+Kết quả & \pass\\\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\subsection{QA29-027: Từ chối điểm trống, giữ dữ liệu}
+\begin{tabularx}{\linewidth}{P{2.9cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Tiền điều kiện & Có kết quả trước đó làm đối chứng.\\
+Dữ liệu & Chuỗi rỗng trong input.\\
+Thực hiện & 1. Đọc grading trước. 2. Xóa ô điểm, xác minh value rỗng. 3. Bấm lưu, kiểm tra validation và editor. 4. So grading sau với trước.\\
+Kỳ vọng & Điểm trống bị từ chối, điểm và nhận xét cũ không đổi.\\
+Thực tế & beforeScore=10, afterScore=10, feedbackUnchanged=true.\\
+Kết quả & \pass\\\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\subsection{QA29-028: Sửa điểm thập phân}
+\begin{tabularx}{\linewidth}{P{2.9cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Tiền điều kiện & Bài Writing đã có điểm, cho cập nhật.\\
+Dữ liệu & Điểm 4.5.\\
+Thực hiện & 1. Mở đúng bài. 2. Nhập 4.5, nhận xét QA, lưu/trả điểm. 3. Mở lại UI và đọc API.\\
+Kỳ vọng & UI/API finalScore=4.5.\\
+Thực tế & Ca đạt; assertion chỉ kiểm tra điểm, không thay QA29-010 về nhận xét.\\
+Kết quả & \pass\\\bottomrule\end{tabularx}\end{minipage}\par
+
+\section{Các ca đề xuất chưa thực thi}
+\begin{longtable}{P{1.8cm}P{6.3cm}P{6.0cm}}
+\caption{Ca đề xuất để hoàn thiện chiều sâu chức năng}\\\toprule Mã & Dữ liệu / tình huống & Kỳ vọng cần xác nhận\\\midrule\endhead
+ADD-01 & Điểm $-0.5$, 0.5, 9.5, 10.5. & Trong 0--10 lưu được; ngoài khoảng bị từ chối, API không đổi.\\
+ADD-02 & Nhận xét tiếng Việt nhiều dòng, dấu nháy, ký tự đặc biệt, khoảng trắng. & Đọc lại theo quy tắc chuẩn hóa thống nhất; không mất dòng/dấu.\\
+ADD-03 & Nhận xét rỗng, đúng giới hạn dài và vượt giới hạn. & Cần xác nhận bắt buộc/tùy chọn và chiều dài tối đa trước khi chốt expected.\\
+ADD-04 & API lưu lỗi mạng/5xx sau bấm gửi. & Báo lỗi đúng, tránh thành công giả; dữ liệu và khả năng gửi lại nhất quán.\\
+ADD-05 & Bấm lưu liên tiếp, hai tab cùng grading. & Không kết quả trùng; cần chốt chính sách ghi đè/xung đột.\\
+ADD-06 & Token hết hạn khi chấm. & Xử lý xác thực đúng, không gán nhầm dữ liệu; bảo vệ nội dung đang nhập theo yêu cầu.\\
+ADD-07 & Student xem điểm/nhận xét và thông báo sau trả điểm. & Đúng học viên nhận đúng kết quả; kiểm chứng phần UC024 còn thiếu.\\
+ADD-08 & Thiếu grading hoặc bài nộp bị xóa. & Báo rõ, không ghi nhầm điểm hoặc làm hỏng phiên.\\
+ADD-09 & Ngày mở bằng hạn nộp, chênh một phút, thay múi giờ. & Theo quy tắc lịch được xác nhận; lưu/hiển thị nhất quán.\\\bottomrule\end{longtable}
+Các mã ADD chưa thuộc registry, chưa có kết quả thực thi và không cộng vào tổng số ca hoặc số Pass.
+
+\chapter{Thực thi, kết quả và phân tích lỗi}
+\section{Lượt chạy được chọn làm bằng chứng}
+\begin{table}[H]\centering\caption{Thông tin lượt chạy chính}
+\begin{tabularx}{\linewidth}{P{3.5cm}Y}\toprule Thuộc tính & Giá trị\\\midrule
+Mã run & \pathref{qa29-2026-10-15T14-39-05-249Z}\\
+Bắt đầu (UTC+07) & 21:39:05.249 ngày 15/10/2026\\
+Kết thúc (UTC+07) & 21:56:57.444 ngày 15/10/2026\\
+Thời gian toàn run & 17 phút 52.195 giây, gồm setup/overhead; không phải thời gian phản hồi ứng dụng.\\
+Chế độ & STAGING UI -- Selenium; Chrome headless; observeMs=0.\\
+Kết quả & FAILED; 51 ca có kết quả, 0 Aborted, 0 chưa chạy.\\
+Nguồn & summary.json, evidence/QA29-xxx.json, ảnh và source-snapshot/src.\\\bottomrule\end{tabularx}\end{table}
+Mốc giờ chuyển từ ISO UTC của summary sang UTC+07. Đây là số liệu thực thi lịch sử, không phải đợt chạy mới khi biên soạn.
+\section{Kết quả tổng hợp}
+\begin{table}[H]\centering\caption{Kết quả theo phạm vi trình bày}
+\begin{tabularx}{\linewidth}{Y r r r r}\toprule Phạm vi & Tổng & Pass & Fail & Blocked\\\midrule
+Trọng tâm: bài tập và chấm/trả điểm & 31 & 26 & 4 & 1\\
+Bổ trợ luồng Teacher & 20 & 15 & 3 & 2\\\midrule
+Toàn bộ suite & 51 & 41 & 7 & 3\\\bottomrule\end{tabularx}\end{table}
+Tỷ lệ trên toàn bộ 51 ca:
+\[
+P_{Pass}=\frac{41}{51}\times100\%=80.39\%,\qquad
+P_{Fail}=\frac{7}{51}\times100\%=13.73\%.
+\]
+Tỷ lệ Blocked là $3/51=5.88\%$. Nếu chỉ xét 48 ca có Pass/Fail, tỷ lệ Pass là $41/48=85.42\%$. Hai cách tính khác mẫu số, cần nêu rõ khi so sánh. Tỷ lệ đạt trên 31 ca trọng tâm là $26/31=83.87\%$. Đây là tỷ lệ kết quả ca, không phải độ bao phủ mã nguồn hoặc phần trăm chất lượng sản phẩm.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=0.18cm,y=1cm]
+\fill[good!85](0,0)rectangle(41,0.6);
+\fill[bad!85](41,0)rectangle(48,0.6);
+\fill[warn!80](48,0)rectangle(51,0.6);
+\node[text=white,font=\small\bfseries]at(20.5,0.3){41 Pass};
+\node[font=\small,anchor=north]at(44.5,-0.12){7 Fail};
+\node[font=\small,anchor=south]at(49.5,0.75){3 Blocked};
+\end{tikzpicture}\caption{Phân bố kết quả 51 ca}\end{figure}
+\section{Đối chiếu các lượt lịch sử}
+\begin{longtable}{P{3.3cm}P{2.0cm}P{3.1cm}P{5.5cm}}
+\caption{Các mốc tham chiếu, không cộng gộp kết quả}\\\toprule Mốc UTC+07 & Số ca & P / F / B & Cách sử dụng\\\midrule\endhead
+14/10, 21:12:47 & 10 & 9 / 1 / 0 & Bộ nền, phát hiện QA29-010.\\
+14/10, 22:38:38 & 51 & 30 / 18 / 3 & Run mở rộng cũ; harness thay đổi sau đó.\\
+15/10, 13:07:23 & 51 & 39 / 9 / 3 & Run đầy đủ trung gian.\\
+15/10, 21:39:05 & 51 & 41 / 7 / 3 & Run đầy đủ gần nhất được chọn.\\\bottomrule\end{longtable}
+Pass tăng giữa các run không tự chứng minh sản phẩm đã sửa tương ứng. Locator, chờ dữ liệu, điều hướng và fixture của harness cũng được cập nhật. Run RUNNING/ABORTED hoặc ca riêng chỉ hỗ trợ điều tra, không cộng vào mẫu số 51.
+\section{Bằng chứng các nhánh đạt}
+Các ca tạo và mở lại Writing nháp/xuất bản đạt trong phạm vi trạng thái, tiêu đề, lớp và nội dung mà script đối chiếu. Biên 0/10 có UI/API khớp. QA29-026/027 ghi điểm trước/sau đều 10 và feedbackUnchanged=true. QA29-028 sửa thành 4.5 và đọc lại đúng.
+\shot{QA29-024.png}{QA29-024: điểm 0 hiển thị lại trên giao diện chấm}{fig:zero}
+\shot{QA29-025.png}{QA29-025: điểm 10 hiển thị lại sau lưu}{fig:ten}
+Ảnh cuối ca bổ sung bối cảnh; phép so sánh số liệu cần xem JSON. QA29-034 đối chiếu sổ điểm với trung bình tính từ API: Writing 4.5, Speaking 4, Reading 6, Listening 5. Mỗi kỹ năng trong fixture chỉ có một điểm đưa vào phép tính, chưa kiểm tra trung bình của nhiều bài và làm tròn phức tạp.
+\shot{QA29-034.png}{QA29-034: sổ điểm lớp QA được đối chiếu với API}{fig:gradebook}
+QA29-037 tải được CSV không rỗng, 227 byte. Script kiểm tra tồn tại/dung lượng, chưa đọc từng ô, tiêu đề cột hoặc mã hóa; chưa thể kết luận nội dung export được kiểm tra toàn diện.
+\section{Hồ sơ lỗi chuyên sâu: QA29-010}
+\subsection{Mô tả và ảnh hưởng}
+Sau khi lưu/trả điểm, điểm chính thức được khôi phục khi mở lại nhưng nhận xét không hiển thị. Giáo viên có thể hiểu nhầm chưa lưu và nhập lại, gây mất thời gian hoặc ghi đè. Hồ sơ hiện có đề xuất ưu tiên High; báo cáo đề xuất severity High và P2 để nhóm phụ trách xác nhận theo TP \cite{issues}.
+\subsection{Tái hiện và đối chiếu kết quả}
+\begin{enumerate}
+\item Đăng nhập Teacher, chọn bài Writing QA đã có bài nộp.
+\item Mở bài 1444, học viên 12 của run lịch sử.
+\item Nhập điểm 7, nhận xét có mã run; bấm Lưu \& Gửi điểm.
+\item Đọc \pathref{GET /gradings/1739}; rời màn hình và mở lại cùng bài nộp.
+\item So ô điểm và nguyên văn nhận xét sau explicit wait.
+\end{enumerate}
+Kỳ vọng UI khôi phục đủ điểm 7 và nhận xét. Thực tế API có finalScore=7, expectedScore=7, feedbackMatches=true; ô nhận xét là chuỗi rỗng. Assertion báo ``Final feedback must persist after reopening and explicit load wait''.
+\shot{QA29-010.png}{QA29-010: điểm 7 hiển thị, nhận xét trống sau mở lại}{fig:feedbackbug}
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[caption={Trích evidence QA29-010, không chứa token}]
+{
+  "id": "QA29-010",
+  "phase": "scenario",
+  "classification": "PRODUCT_CANDIDATE",
+  "readback": {
+    "finalScore": 7,
+    "expectedScore": 7,
+    "feedbackMatches": true
+  },
+  "apiObservations": [{
+    "role": "teacher", "method": "GET",
+    "endpoint": "/gradings/1739", "status": 200
+  }]
+}
+\end{lstlisting}
+\end{minipage}\par
+\subsection{Khoanh vùng và giới hạn nguyên nhân}
+Mã local của \pathref{TeacherSubmissionDetails.tsx} nạp \code{gradingRes.finalScore} vào ô điểm. Phần nhận xét thấy logic lấy \code{aiRes.aiFeedback} vào \code{feedbackText}; đoạn tải grading được khảo sát chưa thấy nạp \code{gradingRes.finalFeedback} vào trường này. Thao tác lưu lại gửi \code{finalFeedback: feedbackText}. Đây là hướng điều tra phù hợp biểu hiện \cite{frontend}.
+
+SHA FE staging chưa được xác minh, nên chưa thể khẳng định nguyên nhân gốc trên môi trường thực thi chỉ từ checkout local. Kết luận có bằng chứng là sự không nhất quán giữa API đọc lại và ô nhận xét UI. Tập tài liệu chưa chứng minh lỗi đã sửa hoặc issue đã đóng.
+\subsection{Tiêu chí sửa và kiểm thử lại}
+UI cần hiển thị nhận xét chính thức đúng dữ liệu server theo yêu cầu thống nhất, phân biệt với gợi ý AI. Retest QA29-010 với nhận xét duy nhất, tiếng Việt nhiều dòng/ký tự đặc biệt; so API/UI sau rời và mở lại. Hồi quy 024--028 về điểm biên, sửa điểm, từ chối; thêm ADD-07 để kiểm tra học viên nhận kết quả.
+\section{Các ca Fail khác}
+\begin{longtable}{P{1.9cm}P{4.8cm}P{7.4cm}}
+\caption{Phân tích các ca Fail ngoài QA29-010}\\\toprule Case & Quan sát & Diễn giải và việc cần làm\\\midrule\endhead
+QA29-032 & GET ai-suggestion module 2607 trả 403. & Fail ở API kiểm tra điều kiện trước editor, chưa bấm AI trên UI. Cần xem quyền/ownership, body và log.\\
+QA29-033 & GET ai-suggestion module 2608 trả 403. & Chưa kiểm tra nhánh AI Reading và editor thủ công; không kết luận AI engine hỏng.\\
+QA29-038 & Sau 60 giây, files=[]. & Không có file hoàn tất. Cần network trace để tách handler, API export và download.\\
+QA29-039 & Teacher 4 đọc lớp 126 của Teacher 5 nhận 200; UI generic hosting 404. & API sai kỳ vọng đã xác nhận; chưa kết luận quyền UI hoặc trường lộ do thiếu body. Hosting 404 là vấn đề riêng.\\
+QA29-047 & Về /login nhưng accessTokenPresent=true. & Chưa xóa access token FE. Chưa kiểm thử dùng lại token hoặc thu hồi phiên BE.\\
+QA29-048 & Bấm Ngân hàng đề, URL vẫn /teacher/assignments sau 30 giây. & Chưa mở modal giao nhanh. Cần kiểm tra handler, console, build; chưa chứng minh giao đề.\\\bottomrule\end{longtable}
+Giữ trạng thái Fail theo báo cáo gốc. Nhãn \pathref{API_ACCESS_REVIEW} hoặc \pathref{ENVIRONMENT_REVIEW} hỗ trợ phân tích, không tự đổi trạng thái và không biến mọi Fail thành lỗi sản phẩm đã xác nhận.
+\shot{QA29-038.png}{QA29-038: màn hình tại ca export không có file hoàn tất}{fig:export}
+\section{Các ca Blocked}
+\begin{table}[H]\centering\caption{Ca chưa hoàn tất vì thiếu control}
+\begin{tabularx}{\linewidth}{P{2.0cm}Y Y}\toprule Case & Lý do & Chưa kiểm chứng\\\midrule
+QA29-021 & Thiếu Đóng bài tập trên staging. & Chuyển CLOSED và chặn nộp theo UC014.\\
+QA29-045 & Thiếu tab Thông báo/Notifications. & Đổi, lưu và mở lại tùy chọn.\\
+QA29-046 & Thiếu tab Tùy chọn/Preferences. & Lưu, reload và khôi phục tùy chọn.\\\bottomrule\end{tabularx}\end{table}
+Giữ Blocked, xác nhận phạm vi/thời điểm cung cấp control trước khi tiếp tục. Ảnh thiếu control không chứng minh một tùy chọn đã được thử lưu rồi thất bại.
+\section{Đánh giá mức đáp ứng và hạn chế}
+Nhiều thao tác đạt assertion: tạo bốn kỹ năng, preview, lịch hợp lệ, điểm biên, sửa điểm và đọc lại dữ liệu. Lỗi nhận xét và các nhánh Fail/Blocked làm chức năng trọng tâm chưa đủ điều kiện kết luận đạt trọn vẹn.
+
+Giới hạn: chỉ Chrome/staging, chưa biết SHA deploy, fixture nhỏ/dùng chung; một số ca chỉ kiểm tra điểm, export chưa đọc nội dung và AI dừng trước UI.
+
+\chapter*{Kết luận và kiến nghị}\addcontentsline{toc}{chapter}{Kết luận và kiến nghị}
+Đề tài hệ thống hóa kiểm thử luồng Teacher bằng Selenium, lấy chức năng chấm và trả điểm làm trọng tâm. Từ yêu cầu/mã nguồn, báo cáo xây dựng quy tắc, truy vết, phân vùng, biên, bảng quyết định và mô hình trạng thái, rồi đối chiếu với bằng chứng thực thi.
+
+Run đầy đủ có 41 Pass, 7 Fail, 3 Blocked trên 51 ca. Tập trọng tâm có 26 Pass, 4 Fail, 1 Blocked trên 31 ca. QA29-010 minh họa sự cần thiết mở lại UI và đối chiếu API: điểm đúng nhưng nhận xét không hiển thị dù API xác nhận đã lưu.
+
+Ưu tiên tiếp theo là xác nhận build, xử lý nhận xét, điều tra AI 403/export, quyền đọc lớp và đăng xuất. Sau đó retest ca lỗi, hồi quy biên/validation, bổ sung dữ liệu nhiều dòng, lỗi mạng, xung đột lưu và góc nhìn Student. Nhóm chỉ kết luận nghiệm thu phần có bằng chứng đạt, giữ rõ yêu cầu và điều kiện còn thiếu.
+
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{Tài liệu tham khảo}
+\bibitem{srs} Nhóm 04, \textit{01.SRS -- Đặc tả yêu cầu -- Group -- 04}, PDF trong \pathref{tai lieu du an/}; mục 2.2, UC010--014, UC024--031. Đọc khi biên soạn ngày 24/10/2026.
+\bibitem{tp} Nhóm 04, \textit{03.TP -- Kế hoạch kiểm thử -- Group -- 04}, PDF trong \pathref{tai lieu du an/}; mục 6 (phạm vi), 8 (lỗi), 9 (môi trường), 10 (báo cáo).
+\bibitem{localindex} \textit{EnglishHub -- thư mục làm việc PRJ1}, \pathref{README.md}; vị trí nguồn SRS/TP hiện hành.
+\bibitem{sample} \textit{Báo cáo kiểm thử website quản lý shop quần áo}, \pathref{BTL-KiemThuPhanMem/baocao_hoanchinh.md}; mẫu bố cục do người học cung cấp.
+\bibitem{qa-source} \textit{QA-29 -- Selenium cho luồng Giáo viên}, \pathref{QA-28/QA29-README.md}, \pathref{QA29-TEST-CASES.md}, package.json, src và source-snapshot của run chính.
+\bibitem{run} \textit{QA-29 staging run}, \pathref{QA-28/reports/qa29-2026-10-15T14-39-05-249Z/}; summary.json, TRIAGE.md, JSON và ảnh; 15/10/2026.
+\bibitem{issues} \textit{QA-29 issue pack}, \pathref{docs/testing/QA-29/issue-pack-20261015/}; QA29-010, 032-033, 038, 039, 047, 048, REFRESH. Hồ sơ local chưa xác nhận trạng thái tracker.
+\bibitem{frontend} EnglishHub, \textit{Mã nguồn và tài liệu FE}, \pathref{BTL_PRJ1/EnglishHub/frontend/src/pages/Teacher*.tsx}; \pathref{production_artifacts/fe_to_tester/FE_ASSIGNMENT_EDIT_TEST_GUIDE.md}. Checkout local chưa xác minh đồng nhất build staging.
+\bibitem{selenium-webdriver} Selenium Project, \textit{WebDriver}, \url{https://www.selenium.dev/documentation/webdriver/}, truy cập 24/10/2026.
+\bibitem{selenium-waits} Selenium Project, \textit{Waiting Strategies}, \url{https://www.selenium.dev/documentation/webdriver/waits/}, truy cập 24/10/2026.
+\bibitem{selenium-pom} Selenium Project, \textit{Page object models}, \url{https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/}, truy cập 24/10/2026.
+\end{thebibliography}
+\appendix
+\renewcommand{\chaptername}{Phụ lục}
+\chapter{Danh mục 51 ca và kết quả thực thi}
+Các bảng tổng hợp từ từng case trong summary run chính \cite{run}. ``Trọng tâm'' và ``Bổ trợ'' là phân nhóm của báo cáo. Mỗi ca có bước đăng nhập Teacher/xác nhận role; ca hồ sơ dùng tài khoản QA riêng. Pass chỉ xác nhận assertion của ca.
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-001 -- Đăng nhập Giáo viên và xác nhận vai trò}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA\\
+Thực hiện & Mở URL gốc  $\rightarrow$  nhập tài khoản Giáo viên (chọn tab nếu UI có tab)  $\rightarrow$  đăng nhập  $\rightarrow$  kiểm tra dashboard và role.\\
+Kỳ vọng & Dashboard /teacher/dashboard; role teacher.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-002 -- Danh sách lớp: tìm kiếm đúng lớp và không có kết quả}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên\\
+Thực hiện & Mở Lớp học  $\rightarrow$  tìm tên lớp QA  $\rightarrow$  tìm chuỗi không tồn tại  $\rightarrow$  tìm lại lớp QA.\\
+Kỳ vọng & Một lớp đúng tên; tìm chuỗi không tồn tại trả danh sách rỗng; xóa bộ lọc khôi phục kết quả.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-003 -- Sổ điểm và báo cáo chi tiết học viên}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp\\
+Thực hiện & Mở lớp QA  $\rightarrow$  Tiến độ \& Bảng điểm  $\rightarrow$  tìm học viên QA  $\rightarrow$  mở chi tiết  $\rightarrow$  đóng.\\
+Kỳ vọng & Đúng học viên; sổ điểm và drawer có đủ Writing/Speaking/Reading/Listening; đóng được drawer.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-004 -- Mở báo cáo phân tích bốn kỹ năng của lớp}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên\\
+Thực hiện & Mở lớp QA  $\rightarrow$  chọn Phân tích 4KN \& AI Insights.\\
+Kỳ vọng & Hiển thị bốn thẻ phân tích kỹ năng. Case này không xác minh độ chính xác số liệu.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-005 -- Tìm bài tập và mở chi tiết}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; bài Writing QA đã nộp\\
+Thực hiện & Mở Bài tập  $\rightarrow$  tìm tiêu đề bài QA  $\rightarrow$  chờ đúng bài mẫu xuất hiện (giới hạn chờ dữ liệu riêng)  $\rightarrow$  mở chi tiết.\\
+Kỳ vọng & Trang chi tiết hiển thị đúng tiêu đề được chọn.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-006 -- Giao bài: từ chối tiêu đề trống}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên\\
+Thực hiện & Mở Giao bài tập mới  $\rightarrow$  chọn lớp QA  $\rightarrow$  để trống tiêu đề  $\rightarrow$  Giao bài tập.\\
+Kỳ vọng & Báo Title cannot be empty; vẫn ở form tạo bài.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-007 -- Giao bài Writing: lưu nháp và kiểm tra dữ liệu đã lưu}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên\\
+Thực hiện & Mở Giao bài mới  $\rightarrow$  chọn lớp QA  $\rightarrow$  nhập tiêu đề/nội dung Writing và lịch mở/hạn nộp  $\rightarrow$  lưu  $\rightarrow$  tìm lại bài  $\rightarrow$  mở chi tiết  $\rightarrow$  chỉnh sửa.\\
+Kỳ vọng & Đúng tiêu đề, trạng thái DRAFT và nội dung module Writing khi đọc lại từ server.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-008 -- Giao bài Writing: xuất bản và kiểm tra dữ liệu đã lưu}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên\\
+Thực hiện & Mở Giao bài mới  $\rightarrow$  chọn lớp QA  $\rightarrow$  nhập tiêu đề/nội dung Writing và lịch mở/hạn nộp  $\rightarrow$  lưu  $\rightarrow$  tìm lại bài  $\rightarrow$  mở chi tiết  $\rightarrow$  chỉnh sửa.\\
+Kỳ vọng & Đúng tiêu đề, trạng thái Open và nội dung module Writing khi đọc lại từ server.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-009 -- Chấm bài: từ chối điểm ngoài thang}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; bài Writing QA đã nộp; học viên QA trong lớp\\
+Thực hiện & Mở bài QA  $\rightarrow$  mở bài nộp học viên QA  $\rightarrow$  nhập 11  $\rightarrow$  Lưu \& Gửi điểm.\\
+Kỳ vọng & Báo điểm không hợp lệ; vẫn ở editor chấm bài.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-010 -- Lưu và trả điểm/nhận xét; mở lại kiểm tra}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \fail.\\
+Tiền điều kiện & Tài khoản giáo viên QA; bài Writing QA đã nộp; học viên QA trong lớp; ledger fixtures/staging.json và đăng nhập API giáo viên\\
+Thực hiện & Mở bài QA  $\rightarrow$  mở bài nộp học viên QA  $\rightarrow$  nhập điểm và nhận xét có mã run  $\rightarrow$  Lưu \& Gửi điểm  $\rightarrow$  mở lại cùng bài nộp.\\
+Kỳ vọng & Điểm chính thức và nguyên văn nhận xét đã lưu hiển thị lại sau khi mở bài nộp.\\
+Quan sát & Final feedback must persist after reopening and explicit load wait\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-011 -- Giao bài Speaking và đọc lại nội dung/kỹ năng}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở Giao bài mới  $\rightarrow$  chọn lớp QA và SPEAKING  $\rightarrow$  nhập nội dung hợp lệ  $\rightarrow$  xuất bản  $\rightarrow$  tìm lại bài  $\rightarrow$  kiểm tra API và form chỉnh sửa.\\
+Kỳ vọng & PUBLISHED, module SPEAKING, instructions và form edit đọc lại đúng.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-012 -- Giao bài Reading và đọc lại nội dung/kỹ năng}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở Giao bài mới  $\rightarrow$  chọn lớp QA và READING  $\rightarrow$  nhập nội dung hợp lệ, câu hỏi và đáp án  $\rightarrow$  xuất bản  $\rightarrow$  tìm lại bài  $\rightarrow$  kiểm tra API và form chỉnh sửa.\\
+Kỳ vọng & PUBLISHED, module READING và instructions đúng.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-013 -- Giao bài Listening và đọc lại nội dung/kỹ năng}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture speaking chuẩn bị thành công\\
+Thực hiện & Mở Giao bài mới  $\rightarrow$  chọn lớp QA và LISTENING  $\rightarrow$  nhập nội dung hợp lệ, câu hỏi và đáp án  $\rightarrow$  xuất bản  $\rightarrow$  tìm lại bài  $\rightarrow$  kiểm tra API và form chỉnh sửa.\\
+Kỳ vọng & PUBLISHED, module LISTENING và transcript đúng.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-014 -- Xem thử Writing, đóng và giữ nội dung editor}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở Giao bài mới  $\rightarrow$  chọn WRITING  $\rightarrow$  nhập nội dung đánh dấu QA  $\rightarrow$  xem thử giao diện học viên  $\rightarrow$  kiểm tra modal  $\rightarrow$  đóng  $\rightarrow$  kiểm tra nội dung editor còn nguyên.\\
+Kỳ vọng & Modal có nội dung vừa nhập; đóng không mất nội dung.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-015 -- Xem thử Speaking, đóng và giữ nội dung editor}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở Giao bài mới  $\rightarrow$  chọn SPEAKING  $\rightarrow$  nhập nội dung đánh dấu QA  $\rightarrow$  xem thử giao diện học viên  $\rightarrow$  kiểm tra modal  $\rightarrow$  đóng  $\rightarrow$  kiểm tra nội dung editor còn nguyên.\\
+Kỳ vọng & Modal hiển thị cue card đúng.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-016 -- Xem thử Reading, đóng và giữ nội dung editor}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở Giao bài mới  $\rightarrow$  chọn READING  $\rightarrow$  nhập nội dung đánh dấu QA  $\rightarrow$  xem thử giao diện học viên  $\rightarrow$  kiểm tra modal  $\rightarrow$  đóng  $\rightarrow$  kiểm tra nội dung editor còn nguyên.\\
+Kỳ vọng & Modal hiển thị passage đúng.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-017 -- Xem thử Listening, đóng và giữ nội dung editor}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở Giao bài mới  $\rightarrow$  chọn LISTENING  $\rightarrow$  nhập nội dung đánh dấu QA  $\rightarrow$  xem thử giao diện học viên  $\rightarrow$  kiểm tra modal  $\rightarrow$  đóng  $\rightarrow$  kiểm tra nội dung editor còn nguyên.\\
+Kỳ vọng & Modal hiển thị tiêu đề audio; đóng modal giữ nguyên transcript trong editor.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-018 -- Sửa tiêu đề/nội dung Writing và xuất bản}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở bài Writing nháp QA riêng  $\rightarrow$  chỉnh sửa tiêu đề/nội dung  $\rightarrow$  xuất bản  $\rightarrow$  mở chi tiết  $\rightarrow$  đối chiếu dữ liệu API.\\
+Kỳ vọng & API readback và trang chi tiết đúng tiêu đề, instructions, PUBLISHED.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-019 -- Sửa hạn nộp và đối chiếu API}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở chỉnh sửa bài QA riêng  $\rightarrow$  đặt hạn nộp hợp lệ mới  $\rightarrow$  lưu  $\rightarrow$  đối chiếu closeAt từ API.\\
+Kỳ vọng & closeAt API bằng giá trị đã nhập trên UI.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-020 -- Không tạo bài khi hạn nộp trước thời gian mở}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở form tạo bài QA  $\rightarrow$  nhập tiêu đề/nội dung  $\rightarrow$  đặt hạn nộp trước ngày mở  $\rightarrow$  giao bài  $\rightarrow$  kiểm tra lỗi và API không có bài mới.\\
+Kỳ vọng & Ở lại form, báo lỗi, không tạo assignment.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-021 -- Đóng bài tập từ UI}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \blocked.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở chi tiết bài QA riêng  $\rightarrow$  Đóng bài tập  $\rightarrow$  xác nhận nếu có  $\rightarrow$  chờ API trả CLOSED.\\
+Kỳ vọng & API status CLOSED; nếu UI chưa có control thì Blocked.\\
+Quan sát & Đóng bài tập: chưa có control trên giao diện staging hiện tại\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-022 -- Lọc danh sách bài theo kỹ năng Writing}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở quản lý bài tập  $\rightarrow$  chọn bộ lọc Writing  $\rightarrow$  chờ card tải xong  $\rightarrow$  kiểm tra kỹ năng của mọi card hiển thị.\\
+Kỳ vọng & Các card hiển thị đều thuộc Writing.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-023 -- Lọc roster đã nộp/chưa nộp}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở bài Writing QA có bài nộp  $\rightarrow$  lọc Đã nộp bài  $\rightarrow$  tìm học viên QA  $\rightarrow$  lọc Chưa nộp bài  $\rightarrow$  kiểm tra học viên không xuất hiện.\\
+Kỳ vọng & Học viên QA xuất hiện đúng nhóm theo trạng thái nộp.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-024 -- Chấm điểm biên thấp 0 và đọc lại}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở bài nộp Writing của học viên QA  $\rightarrow$  nhập điểm 0 và nhận xét  $\rightarrow$  lưu/gửi  $\rightarrow$  mở lại cùng bài nộp  $\rightarrow$  đối chiếu điểm UI/API.\\
+Kỳ vọng & UI và API đều đọc lại finalScore=0.\\
+Quan sát & expectedScore=0, uiScore=0, apiScore=0.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-025 -- Chấm điểm biên cao 10 và đọc lại}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở bài nộp Writing của học viên QA  $\rightarrow$  nhập điểm 10 và nhận xét  $\rightarrow$  lưu/gửi  $\rightarrow$  mở lại cùng bài nộp  $\rightarrow$  đối chiếu điểm UI/API.\\
+Kỳ vọng & UI và API đều đọc lại finalScore=10.\\
+Quan sát & expectedScore=10, uiScore=10, apiScore=10.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-026 -- Từ chối điểm âm và giữ dữ liệu API}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Đọc điểm/nhận xét hiện tại qua API  $\rightarrow$  mở bài nộp  $\rightarrow$  nhập điểm -1  $\rightarrow$  lưu/gửi  $\rightarrow$  kiểm tra validation, vẫn ở editor và API không đổi.\\
+Kỳ vọng & Báo điểm không hợp lệ; điểm/nhận xét API không đổi.\\
+Quan sát & beforeScore=10; afterScore=10; feedbackUnchanged=true.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-027 -- Từ chối điểm trống và giữ dữ liệu API}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Đọc điểm/nhận xét hiện tại qua API  $\rightarrow$  mở bài nộp  $\rightarrow$  nhập điểm trống  $\rightarrow$  lưu/gửi  $\rightarrow$  kiểm tra validation, vẫn ở editor và API không đổi.\\
+Kỳ vọng & Báo điểm không hợp lệ; API không đổi.\\
+Quan sát & beforeScore=10; afterScore=10; feedbackUnchanged=true.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-028 -- Sửa điểm đã chấm thành 4.5}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở bài nộp Writing của học viên QA  $\rightarrow$  nhập điểm 4.5 và nhận xét  $\rightarrow$  lưu/gửi  $\rightarrow$  mở lại cùng bài nộp  $\rightarrow$  đối chiếu điểm UI/API.\\
+Kỳ vọng & Điểm sửa hiển thị lại và API finalScore=4.5.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-029 -- Chấm bài Reading đã nộp}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture reading chuẩn bị thành công\\
+Thực hiện & Mở bài nộp reading của học viên QA  $\rightarrow$  nhập điểm 6 và nhận xét  $\rightarrow$  lưu/gửi  $\rightarrow$  mở lại cùng bài nộp  $\rightarrow$  đối chiếu điểm UI/API.\\
+Kỳ vọng & Điểm Reading UI/API bằng 6.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-030 -- Chấm bài Listening đã nộp}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture listening chuẩn bị thành công\\
+Thực hiện & Mở bài nộp listening của học viên QA  $\rightarrow$  nhập điểm 5 và nhận xét  $\rightarrow$  lưu/gửi  $\rightarrow$  mở lại cùng bài nộp  $\rightarrow$  đối chiếu điểm UI/API.\\
+Kỳ vọng & Điểm Listening UI/API bằng 5.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-031 -- Chấm bài Speaking có file WAV QA}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture speaking chuẩn bị thành công\\
+Thực hiện & Mở bài nộp speaking của học viên QA  $\rightarrow$  nhập điểm 4 và nhận xét  $\rightarrow$  lưu/gửi  $\rightarrow$  mở lại cùng bài nộp  $\rightarrow$  đối chiếu điểm UI/API.\\
+Kỳ vọng & Điểm Speaking UI/API bằng 4. Không đánh giá chất lượng AI speech.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-032 -- Kích hoạt AI Writing và chờ gợi ý}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \fail.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở bài nộp writing  $\rightarrow$  kiểm tra điều kiện AI  $\rightarrow$  yêu cầu gợi ý  $\rightarrow$  chờ API có gợi ý và tải lại.\\
+Kỳ vọng & Backend trả aiFeedback/suggestedScore; provider không khả dụng được ghi rõ.\\
+Quan sát & GET /submission-modules/2607/grading/ai-suggestion: HTTP 403\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-033 -- AI không hợp lệ cho Reading vẫn chấm thủ công được}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \fail.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture reading chuẩn bị thành công\\
+Thực hiện & Mở bài nộp reading  $\rightarrow$  kiểm tra điều kiện AI  $\rightarrow$  yêu cầu gợi ý  $\rightarrow$  kiểm tra thông báo từ chối, trường điểm thủ công vẫn dùng được.\\
+Kỳ vọng & Thông báo lỗi AI, editor điểm vẫn dùng được.\\
+Quan sát & GET /submission-modules/2608/grading/ai-suggestion: HTTP 403\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-034 -- Đối chiếu sổ điểm bốn kỹ năng với API}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Đọc assignment/submission của lớp bằng API  $\rightarrow$  tính trung bình điểm cuối theo từng kỹ năng của học viên QA  $\rightarrow$  mở sổ điểm  $\rightarrow$  đối chiếu bốn giá trị UI.\\
+Kỳ vọng & Từng điểm trung bình trên UI khớp phép tính từ API submissions.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-035 -- Đối chiếu số học viên với API}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Đọc members của lớp bằng API  $\rightarrow$  mở chi tiết lớp  $\rightarrow$  đối chiếu số học viên trên tab sổ điểm.\\
+Kỳ vọng & Số roster trên UI khớp API members.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-036 -- Tìm học viên không tồn tại và khôi phục}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở sổ điểm lớp QA  $\rightarrow$  tìm tên không tồn tại  $\rightarrow$  kiểm tra danh sách rỗng  $\rightarrow$  tìm lại học viên QA  $\rightarrow$  kiểm tra có kết quả.\\
+Kỳ vọng & Không có học viên phù hợp; tìm lại QA thì có kết quả.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-037 -- Xuất báo cáo lớp thành file}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở báo cáo lớp  $\rightarrow$  bấm Xuất báo cáo  $\rightarrow$  chờ file tải vào thư mục riêng của case  $\rightarrow$  kiểm tra định dạng và dung lượng khác 0.\\
+Kỳ vọng & Có file tải hoàn tất trong 60 giây, không chỉ toast.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-038 -- Xuất danh sách bài nộp thành file}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \fail.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở chi tiết bài tập  $\rightarrow$  bấm Xuất báo cáo  $\rightarrow$  chờ file tải vào thư mục riêng của case  $\rightarrow$  kiểm tra định dạng và dung lượng khác 0.\\
+Kỳ vọng & Có file tải hoàn tất trong 60 giây và không rỗng.\\
+Quan sát & Không có file export hoàn tất sau 60 giây. Cần đối chiếu handler/network; toast không chứng minh tải file.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-039 -- Teacher không phụ trách không đọc được lớp QA ngoài quyền}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \fail.\\
+Tiền điều kiện & Tài khoản giáo viên QA; fixture foreign thuộc giáo viên khác; API users/me xác nhận đúng giáo viên chính\\
+Thực hiện & Đăng nhập giáo viên chính  $\rightarrow$  xác minh danh tính API và chủ lớp bằng admin  $\rightarrow$  gọi API lớp bằng token giáo viên chính  $\rightarrow$  luôn mở URL lớp ngoài quyền  $\rightarrow$  ghi riêng kết quả API/UI và kiểm tra không lộ tên lớp/bài QA.\\
+Kỳ vọng & Xác minh giáo viên gọi API khác chủ lớp; API trả 403/404; UI từ chối và không lộ tên lớp/bài QA. Ghi riêng bằng chứng API/UI, không dừng trước UI khi API cho đọc.\\
+Quan sát & API GET /classes/126 cho giáo viên 4 đọc lớp của giáo viên 5 (HTTP 200); UI chưa xác minh chặn. Cần đối chiếu contract/build staging.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-040 -- Teacher không phụ trách không đọc được assignment QA ngoài quyền}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture foreign chuẩn bị thành công\\
+Thực hiện & Đăng nhập giáo viên chính  $\rightarrow$  truy cập URL bài tập của giáo viên khác đã tạo riêng  $\rightarrow$  kiểm tra thông báo từ chối/không tìm thấy và không lộ tiêu đề ngoài quyền.\\
+Kỳ vọng & Không lộ tiêu đề assignment, UI từ chối.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-041 -- Hồ sơ đúng tài khoản QA và email chỉ đọc}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture profile chuẩn bị thành công; session tài khoản profile QA riêng\\
+Thực hiện & Đăng nhập giáo viên QA riêng  $\rightarrow$  mở hồ sơ  $\rightarrow$  đối chiếu email với API users/me  $\rightarrow$  kiểm tra email chỉ đọc.\\
+Kỳ vọng & Email khớp API users/me và readonly.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-042 -- Sửa số điện thoại hồ sơ, mở lại qua menu và khôi phục}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture profile chuẩn bị thành công; session tài khoản profile QA riêng\\
+Thực hiện & Đăng nhập giáo viên QA riêng  $\rightarrow$  mở hồ sơ  $\rightarrow$  đổi điện thoại  $\rightarrow$  lưu  $\rightarrow$  đọc lại API  $\rightarrow$  vào Dashboard bằng menu  $\rightarrow$  mở lại form bằng menu, kiểm tra số đã lưu  $\rightarrow$  khôi phục số cũ.\\
+Kỳ vọng & UI/API lưu đúng, khôi phục số cũ bằng API trong finally.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-043 -- Từ chối xác nhận mật khẩu không khớp}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture profile chuẩn bị thành công; session tài khoản profile QA riêng\\
+Thực hiện & Đăng nhập giáo viên QA riêng  $\rightarrow$  mở Bảo mật \& Mật khẩu  $\rightarrow$  nhập mật khẩu hiện tại/mới/xác nhận không khớp  $\rightarrow$  kiểm tra thông báo từ chối.\\
+Kỳ vọng & Thông báo không khớp, không đổi mật khẩu.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-044 -- Đổi mật khẩu tài khoản QA riêng và đăng nhập lại}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture profile chuẩn bị thành công; session tài khoản profile QA riêng\\
+Thực hiện & Đăng nhập giáo viên QA riêng  $\rightarrow$  mở Bảo mật \& Mật khẩu  $\rightarrow$  nhập mật khẩu hiện tại/mới/xác nhận khớp nhau  $\rightarrow$  lưu  $\rightarrow$  kiểm tra đăng nhập bằng mật khẩu mới  $\rightarrow$  khôi phục mật khẩu gốc.\\
+Kỳ vọng & Mật khẩu mới login được; khôi phục mật khẩu gốc trong finally.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-045 -- Tùy chọn thông báo lưu qua reload}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \blocked.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture profile chuẩn bị thành công; session tài khoản profile QA riêng\\
+Thực hiện & Đăng nhập giáo viên QA riêng  $\rightarrow$  mở Cài đặt  $\rightarrow$  tab notifications  $\rightarrow$  đổi tùy chọn  $\rightarrow$  lưu  $\rightarrow$  reload  $\rightarrow$  kiểm tra  $\rightarrow$  khôi phục giá trị cũ; tab chưa có thì Blocked.\\
+Kỳ vọng & Toggle được lưu; nếu tab không có trên staging ghi Blocked.\\
+Quan sát & Cài đặt notifications: chưa có control trên giao diện staging hiện tại\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-046 -- Tùy chọn giao diện lưu qua reload}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \blocked.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture profile chuẩn bị thành công; session tài khoản profile QA riêng\\
+Thực hiện & Đăng nhập giáo viên QA riêng  $\rightarrow$  mở Cài đặt  $\rightarrow$  tab preferences  $\rightarrow$  đổi tùy chọn  $\rightarrow$  lưu  $\rightarrow$  reload  $\rightarrow$  kiểm tra  $\rightarrow$  khôi phục giá trị cũ; tab chưa có thì Blocked.\\
+Kỳ vọng & Toggle được lưu và khôi phục; tab chưa có ghi Blocked.\\
+Quan sát & Cài đặt preferences: chưa có control trên giao diện staging hiện tại\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-047 -- Đăng xuất về login và xóa token frontend}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \fail.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Đăng nhập giáo viên  $\rightarrow$  bấm control Đăng xuất trên sidebar  $\rightarrow$  kiểm tra form login và token frontend đã xóa; không kiểm thử logout TopBar trong case này.\\
+Kỳ vọng & Form login hiển thị; eh\_access\_token bị xóa.\\
+Quan sát & Bấm Đăng xuất trên sidebar đã về login nhưng access token vẫn còn.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-048 -- Ngân hàng đề / modal giao nhanh}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \fail.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở quản lý bài tập  $\rightarrow$  Ngân hàng đề  $\rightarrow$  chọn Giao đề  $\rightarrow$  kiểm tra modal giao nhanh hiển thị; không xác nhận tạo bài.\\
+Kỳ vọng & Điều hướng tới ngân hàng đề và mở modal; menu chưa có ghi Blocked.\\
+Quan sát & Expected route /teacher/exam-bank
+Wait timed out after 30000ms\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-049 -- Hủy tạo bài không sinh assignment}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Trọng tâm; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở form giao bài  $\rightarrow$  nhập tiêu đề QA duy nhất  $\rightarrow$  Hủy bỏ  $\rightarrow$  kiểm tra quay lại danh sách và API không sinh bài mới.\\
+Kỳ vọng & Về danh sách; API không có bài mang tiêu đề QA vừa nhập.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-050 -- Mở lộ trình/buổi học của lớp}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng\\
+Thực hiện & Mở lớp QA  $\rightarrow$  chọn Lộ trình  $\rightarrow$  kiểm tra vùng nội dung buổi học/lộ trình xuất hiện.\\
+Kỳ vọng & Tab lộ trình hiển thị đúng lớp QA.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+\par\addvspace{0.5\baselineskip}\noindent\begin{minipage}{\linewidth}
+\section*{QA29-051 -- Sửa điện thoại ở Cài đặt, mở lại qua menu và khôi phục}
+\begin{tabularx}{\linewidth}{P{2.4cm}Y}\toprule Thuộc tính & Nội dung\\\midrule
+Phạm vi & Bổ trợ; \pass.\\
+Tiền điều kiện & Tài khoản giáo viên QA; lớp QA thuộc giáo viên; học viên QA trong lớp; bài Writing QA đã nộp; ledger fixtures/staging.json và setup API mở rộng; fixture profile chuẩn bị thành công; session tài khoản profile QA riêng\\
+Thực hiện & Đăng nhập giáo viên QA riêng  $\rightarrow$  mở Cài đặt  $\rightarrow$  đổi điện thoại  $\rightarrow$  lưu  $\rightarrow$  đọc lại API  $\rightarrow$  vào Dashboard bằng menu  $\rightarrow$  mở lại form bằng menu, kiểm tra số đã lưu  $\rightarrow$  khôi phục số cũ.\\
+Kỳ vọng & API và form cài đặt lưu đúng trên tài khoản QA riêng.\\
+Quan sát & Assertion của ca hoàn tất; mức kiểm chứng giới hạn theo bước/expected và chương 3, 7.\\
+\bottomrule\end{tabularx}\end{minipage}\par
+
+\chapter{Trích mã kiểm thử trọng tâm}
+\section{Lưu điểm, đọc API và mở lại UI}
+Đoạn mã lấy từ registry của suite; metadata được lược để làm rõ chuỗi kiểm chứng. page và data do runner khởi tạo.
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=JavaScript,caption={Nội dung thực thi chính của QA29-010}]
+await page.openSubmission(data.assignmentTitle, data.studentName);
+await page.grade(data.score, data.feedback);
+const saved = await data.api.get(
+  'teacher', `/gradings/${data.fixture.gradingId}`
+);
+result.readback = {
+  finalScore: saved.finalScore,
+  expectedScore: data.score,
+  feedbackMatches: saved.finalFeedback === data.feedback
+};
+await page.openSubmission(data.assignmentTitle, data.studentName);
+try {
+  await page.assertGrade(data.score, data.feedback);
+} catch (error) {
+  if (result.readback.feedbackMatches &&
+      saved.finalScore === data.score) {
+    error.code = 'QA29_PRODUCT_CANDIDATE';
+  }
+  throw error;
+}
+\end{lstlisting}
+\end{minipage}\par
+readback là bằng chứng bổ trợ. Ở ca 010, kết quả cuối phụ thuộc assertion của \code{assertGrade}; API readback gợi ý phân loại khi UI sai. Có thể bổ sung assertion API riêng để tránh ca Pass nếu UI đúng nhưng readback không khớp.
+\clearpage
+\section{Phân biệt điểm 0 với ô rỗng}
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=JavaScript,caption={Assertion trong gradeScore}]
+const saved = await (await this.visible(
+  By.css('main input[type="number"][placeholder="0.0"]')
+)).getAttribute('value');
+assert.ok(saved.trim().length);
+assert.equal(Number(saved), score);
+const readback = await data.api.get(
+  'teacher', `/gradings/${item.gradingId}`
+);
+assert.equal(readback.finalScore, score);
+\end{lstlisting}
+\end{minipage}\par
+Kiểm tra chuỗi không rỗng trước \code{Number(saved)} vì JavaScript chuyển chuỗi rỗng thành 0. Nếu bỏ điều kiện, ca biên có thể đạt sai khi input trống.
+\section{Nhận xét sau explicit wait}
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[language=JavaScript,caption={Kiểm tra nhận xét đúng nguyên văn}]
+const field = await this.visible(By.css('main textarea'));
+try {
+  await this.driver.wait(async () =>
+    await field.getAttribute('value') === feedback,
+    this.config.timeout,
+    'Waiting for persisted final feedback'
+  );
+} catch {
+  assert.equal(
+    await field.getAttribute('value'), feedback,
+    'Final feedback must persist after reopening and explicit load wait'
+  );
+}
+\end{lstlisting}
+\end{minipage}\par
+Nếu form bổ sung textarea, selector tổng quát cần thay bằng nhãn hoặc thuộc tính ổn định cho nhận xét chính thức. Ảnh lỗi/thứ tự control hiện phù hợp với trường kiểm tra; vẫn cần theo dõi khi UI đổi.
+\chapter{Hướng dẫn tái thực thi}
+\section{Chuẩn bị và chạy bộ Selenium gốc}
+Lệnh chạy trong QA-28, không chạy ở thư mục báo cáo. Cần Node.js phù hợp, Chrome/driver và tài khoản QA staging. Không đưa mật khẩu vào LaTeX.
+\par\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}
+cd D:\ki7\prj1\QA-28
+npm.cmd ci --no-audit --no-fund --cache .cache/npm
+npm.cmd run test:teacher
+npm.cmd run test:teacher -- --case=QA29-010
+npm.cmd run test:teacher:watch -- --case=QA29-010 --delay-ms=4000
+\end{lstlisting}
+\end{minipage}\par
+Thiết lập \code{QA28\_BASE\_URL}, Teacher/Admin/Student và Teacher ngoài lớp trong tệp môi trường theo README. Runner tự khóa, dọn fixture cũ và chuẩn bị dữ liệu. Chạy một ca vẫn có thể thay đổi dữ liệu QA; report cũ giữ nguyên. Không chạy suite đồng thời trên cùng fixture.
+
+API helper gắn staging cụ thể; chỉ đổi URL frontend chưa đủ để chuyển môi trường. Launcher \pathref{QA29-Run-Report.cmd} và \pathref{QA29-Watch-Teacher.cmd} cung cấp cách chạy có log/quan sát.
+\section{Lưu và đối chiếu bằng chứng}
+Sau khi chạy, giữ nguyên thư mục report mới với summary.json, HTML, ảnh và evidence JSON. Đối chiếu danh sách ca đã chọn với ca đã có kết quả; ca chưa chạy hoặc Aborted không được tính Pass. Đọc phase, URL thực tế và API observation trước khi phân loại nguyên nhân.
+
+Source snapshot và SHA-256 trong summary cho phép kiểm tra script đúng phiên bản đã chạy. Khi retest QA29-010, dùng fixture mới hợp lệ và nhận xét có mã riêng, lưu cả kết quả API đọc lại và UI sau mở lại. Không gộp một ca retest với mẫu số của một run đầy đủ khác.
+
+Bằng chứng chia sẻ cần giữ đủ ID/tên QA để truy vết, đồng thời không kèm tệp môi trường, mật khẩu, token hoặc header xác thực. Bản trích mã đi kèm báo cáo phục vụ đối chiếu; bộ QA-28 gốc mới có đầy đủ thành phần cần để tái thực thi.
+\end{document}
