@@ -1,0 +1,592 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{fancyvrb}
+\usepackage{hyperref}
+
+\geometry{margin=2.2cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.25}
+
+\title{\textbf{Lời giải chi tiết -- Đề thi Xử lý ảnh IT1.232.3}}
+\author{Mã đề 01}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\textbf{Hình thức:} Tự luận -- 120 phút\\
+\textbf{Quy ước:} $(x,y)=(hàng,cột)$, đánh số từ 0.
+
+\section*{CÂU 1 -- Số hóa và biểu diễn ảnh số}
+\textbf{2,0 điểm}
+
+\subsection*{a) Ảnh màu RGB 1920$\times$1080, 8 bit/kênh -- 0,75 điểm}
+
+\textbf{Dung lượng 1 khung hình:}
+
+\[
+\begin{aligned}
+\text{Bytes}
+&= W\times H\times 3\text{ kênh}\times \frac{8\text{ bit}}{8}\\
+&=1920\times1080\times3\\
+&=6\,220\,800\text{ byte}\\
+&\approx5{,}9326\text{ MB}.
+\end{aligned}
+\]
+
+\textbf{10 giây video 25 fps:}
+
+\[
+\begin{aligned}
+\text{Số khung}&=10\times25=250\text{ khung},\\
+\text{Dung lượng}
+&=250\times6\,220\,800\\
+&=1\,555\,200\,000\text{ byte}\\
+&\approx1483{,}15\text{ MB}.
+\end{aligned}
+\]
+
+\textbf{Thời gian truyền @ 100 Mbps:}
+
+\[
+t=\frac{1\,555\,200\,000\times8}{100\times10^6}
+\approx124{,}416\text{ giây}.
+\]
+
+\textbf{Lượng tử hóa 4 bit/kênh:}
+
+\[
+\text{Số màu}=(2^4)^3=16^3=4096\text{ màu}.
+\]
+
+\[
+\text{Dung lượng 1 khung}
+=1920\times1080\times3\times\frac{4}{8}
+=3\,110\,400\text{ byte}
+\approx2{,}97\text{ MB}.
+\]
+
+\textbf{Hiện tượng thị giác:} \emph{Color Banding} (dải màu). Vì số mức lượng tử giảm từ 256 xuống 16 mức/kênh, khoảng cách giữa hai mức liền kề tăng lên, khiến các vùng chuyển màu mịn bị phân thành từng dải màu đột ngột.
+
+\subsection*{b) Ảnh I 5$\times$5, V=\{1,2\}, p=(0,0), q=(4,4) -- 1,25 điểm}
+
+\textbf{Ảnh:}
+
+\[
+I=
+\begin{bmatrix}
+1&0&2&2&0\\
+2&1&0&0&2\\
+0&2&0&1&0\\
+3&0&1&0&3\\
+2&2&0&1&1
+\end{bmatrix}.
+\]
+
+\textbf{Khoảng cách:}
+
+\[
+D_e(p,q)=\sqrt{(4-0)^2+(4-0)^2}=\sqrt{32}\approx5{,}6569.
+\]
+
+\[
+D_4(p,q)=|4-0|+|4-0|=8.
+\]
+
+\[
+D_8(p,q)=\max(|4-0|,|4-0|)=4.
+\]
+
+\textbf{4-kề:} Không tồn tại đường đi 4-kề từ $p$ đến $q$ qua các pixel thuộc $V=\{1,2\}$.
+
+\textbf{8-kề:} Đường đi ngắn nhất:
+
+\[
+(0,0)\rightarrow(1,0)\rightarrow(2,1)\rightarrow(3,2)
+\rightarrow(4,3)\rightarrow(4,4).
+\]
+
+Độ dài bằng 5.
+
+\textbf{m-kề:}
+
+\[
+(0,0)\rightarrow(1,0)\rightarrow(1,1)\rightarrow(2,1)
+\rightarrow(3,2)\rightarrow(4,3)\rightarrow(4,4).
+\]
+
+Độ dài bằng 6.
+
+\textbf{Nhược điểm của 8-kề:} Có thể xuất hiện hiện tượng liên thông đôi, tức hai pixel chéo được coi là kề nhau và tạo đường đi ``xuyên góc''. m-kề khắc phục bằng cách chỉ cho phép đường chéo khi
+\[
+N_4(p)\cap N_4(q)\cap V=\varnothing.
+\]
+
+\section*{CÂU 2 -- Biến đổi điểm và cân bằng histogram}
+\textbf{2,5 điểm}
+
+Ảnh gốc $f$ (4$\times$4, $L=8$):
+
+\[
+f=
+\begin{bmatrix}
+1&1&2&2\\
+1&2&3&3\\
+2&3&3&4\\
+2&3&7&6
+\end{bmatrix}.
+\]
+
+\subsection*{a) Ảnh âm bản -- 0,25 điểm}
+
+\[
+s=(L-1)-r=7-r.
+\]
+
+Ánh xạ:
+\[
+1\rightarrow6,\quad2\rightarrow5,\quad3\rightarrow4,\quad
+4\rightarrow3,\quad6\rightarrow1,\quad7\rightarrow0.
+\]
+
+Kết quả:
+
+\[
+\begin{bmatrix}
+6&6&5&5\\
+6&5&4&4\\
+5&4&4&3\\
+5&4&0&1
+\end{bmatrix}.
+\]
+
+\subsection*{b) Biến đổi Gamma $\gamma=0,5$ -- 0,5 điểm}
+
+\[
+s=(L-1)\left[\frac{r}{L-1}\right]^\gamma
+=7\left(\frac r7\right)^{0.5}.
+\]
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$r$ & $7(r/7)^{0.5}$ & $s$ (làm tròn)\\
+\midrule
+1 & 2,6458 & 3\\
+2 & 3,7417 & 4\\
+3 & 4,5826 & 5\\
+4 & 5,2915 & 5\\
+6 & 6,4807 & 6\\
+7 & 7,0000 & 7\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Kết quả:
+
+\[
+\begin{bmatrix}
+3&3&4&4\\
+3&4&5&5\\
+4&5&5&5\\
+4&5&7&6
+\end{bmatrix}.
+\]
+
+Mức $r=3$ và $r=4$ cùng cho $s=5$, nên bị gộp. Với $\gamma<1$, ảnh tối được kéo sáng lên.
+
+\subsection*{c) Giãn độ tương phản min--max về [0,7] -- 0,5 điểm}
+
+\[
+s=\frac{r-r_{\min}}{r_{\max}-r_{\min}}(L-1)
+=\frac{r-1}{6}\times7.
+\]
+
+Với $r_{\min}=1$, $r_{\max}=7$:
+
+\[
+1\rightarrow0,\quad2\rightarrow1,\quad3\rightarrow2,\quad
+4\rightarrow4,\quad6\rightarrow6,\quad7\rightarrow7.
+\]
+
+Kết quả:
+
+\[
+\begin{bmatrix}
+0&0&1&1\\
+0&1&2&2\\
+1&2&2&4\\
+1&2&7&6
+\end{bmatrix}.
+\]
+
+Nhận xét: dải $[1,7]\rightarrow[0,7]$ chỉ giãn nhẹ; pixel 7 là một giá trị sáng bất thường kéo $r_{\max}$ lên. Có thể dùng giãn theo phân vị hoặc kết hợp cân bằng histogram.
+
+\subsection*{d) Cân bằng histogram -- 1,0 điểm}
+
+\[
+s_k=\operatorname{round}[(L-1)\operatorname{CDF}(r_k)].
+\]
+
+Với $N=16$, $L=8$:
+
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$r_k$ & $n_k$ & $p_r(r_k)=n_k/16$ & CDF & $s_k$\\
+\midrule
+0&0&0,0000&0,0000&0\\
+1&3&0,1875&0,1875&1\\
+2&5&0,3125&0,5000&4\\
+3&5&0,3125&0,8125&6\\
+4&1&0,0625&0,8750&6\\
+5&0&0,0000&0,8750&6\\
+6&1&0,0625&0,9375&7\\
+7&1&0,0625&1,0000&7\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ảnh sau cân bằng:
+
+\[
+\begin{bmatrix}
+1&1&4&4\\
+1&4&6&6\\
+4&6&6&6\\
+4&6&7&7
+\end{bmatrix}.
+\]
+
+Histogram kết quả:
+
+\begin{center}
+\begin{tabular}{c|cccccccc}
+\toprule
+\text{Mức xám}&0&1&2&3&4&5&6&7\\
+\midrule
+\text{Số pixel}&0&3&0&0&5&0&6&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{e) Vì sao histogram không phẳng? -- 0,25 điểm}
+
+Trong ảnh rời rạc, nhiều mức $r_k$ có thể bị gộp vào cùng một $s_k$, trong khi một số mức $s$ không được ánh xạ tới. Số mức xám hữu hạn cũng không đủ để phân bổ đều 16 pixel.
+
+\section*{CÂU 3 -- Lọc trong miền không gian}
+\textbf{2,5 điểm}
+
+Ảnh $A$ 5$\times$5 có nhiễu xung:
+
+\[
+A=
+\begin{bmatrix}
+10&12&11&13&12\\
+11&255&12&14&13\\
+12&13&12&0&14\\
+13&12&14&13&15\\
+12&14&13&15&14
+\end{bmatrix}.
+\]
+
+Chỉ tính vùng trong, hàng 1--3 và cột 1--3.
+
+\subsection*{a) Lọc trung bình 3$\times$3 -- 0,75 điểm}
+
+\[
+g(x,y)=\frac{1}{9}\sum f(x+i,y+j),
+\qquad i,j\in\{-1,0,1\}.
+\]
+
+Kết quả:
+
+\[
+\begin{bmatrix}
+39&38&11\\
+39&38&12\\
+13&12&12
+\end{bmatrix}.
+\]
+
+Các giá trị tại $(1,1)$, $(1,2)$, $(2,1)$, $(2,2)$ bị ảnh hưởng mạnh bởi 255, nên tăng lên khoảng 38--39.
+
+\subsection*{b) Lọc trung vị 3$\times$3 -- 0,75 điểm}
+
+\[
+g(x,y)=\operatorname{median}
+\{f(x+i,y+j)\mid i,j\in\{-1,0,1\}\}.
+\]
+
+Kết quả:
+
+\[
+\begin{bmatrix}
+12&12&12\\
+12&13&13\\
+13&13&14
+\end{bmatrix}.
+\]
+
+Lọc trung vị loại bỏ hiệu quả các giá trị cực trị 0 và 255, giữ nền gần 12--14.
+
+\subsection*{c) Làm sắc nét Laplace -- 0,5 điểm}
+
+Mặt nạ:
+
+\[
+K=
+\begin{bmatrix}
+0&1&0\\
+1&-4&1\\
+0&1&0
+\end{bmatrix}.
+\]
+
+\[
+\nabla^2f(x,y)=f(x-1,y)+f(x+1,y)+f(x,y-1)+f(x,y+1)-4f(x,y).
+\]
+
+\[
+g=f-\nabla^2f.
+\]
+
+Tại $(1,1)$, $f=255$:
+
+\[
+\begin{aligned}
+\nabla^2f(1,1)
+&=12+13+11+12-4\times255\\
+&=48-1020\\
+&=-972.
+\end{aligned}
+\]
+
+\[
+g(1,1)=255-(-972)=1227
+\rightarrow \text{clip}\rightarrow255.
+\]
+
+Tại $(2,3)$, $f=0$:
+
+\[
+\nabla^2f(2,3)=14+13+12+14-4\times0=53.
+\]
+
+\[
+g(2,3)=0-53=-53
+\rightarrow\text{clip}\rightarrow0.
+\]
+
+Nên khử nhiễu trước, sau đó mới làm sắc nét; Laplace khuếch đại cả biên lẫn nhiễu.
+
+\subsection*{d) Lọc Gauss 7$\times$7 trên ảnh 1024$\times$1024 -- 0,5 điểm}
+
+Số điểm ảnh cần tính, bỏ qua biên:
+
+\[
+(1024-7+1)^2=1018^2=1\,036\,324.
+\]
+
+\textbf{Tích chập trực tiếp 2D:}
+
+\[
+N_{\mathrm{ops}}
+=1018^2\times7^2
+=1\,036\,324\times49
+=50\,779\,876
+\]
+
+phép nhân.
+
+\textbf{Tách thành hai lọc 1D:}
+
+\[
+N_{\mathrm{ops}}
+=2\times1018^2\times7
+=14\,508\,536
+\]
+
+phép nhân.
+
+Tiết kiệm khoảng 3,5 lần.
+
+Điều kiện tách được là mặt nạ 2D có $\operatorname{rank}=1$, tức
+\[
+H=\mathbf v\mathbf u^T.
+\]
+Bộ lọc Gauss 2D thỏa mãn vì
+\[
+G(x,y)=G(x)G(y).
+\]
+
+\section*{CÂU 4 -- Biến đổi Fourier và lọc trong miền tần số}
+\textbf{3,0 điểm}
+
+\subsection*{a) DFT của $f=[1,2,0,3]$, N=4 -- 0,75 điểm}
+
+\[
+F(u)=\sum_{x=0}^{N-1}f(x)e^{-j2\pi ux/N}.
+\]
+
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$u$ & $F(u)$ & $|F(u)|$\\
+\midrule
+0 & $6+0j$ & 6,0000\\
+1 & $1+j$ & $\sqrt2\approx1,4142$\\
+2 & $-4$ & 4,0000\\
+3 & $1-j$ & $\sqrt2\approx1,4142$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Kiểm tra Parseval:}
+
+\[
+\sum|f(x)|^2=1^2+2^2+0^2+3^2=14.
+\]
+
+\[
+\frac1N\sum|F(u)|^2
+=\frac14(36+2+16+2)=14.
+\]
+
+Vì $f(x)$ thực:
+
+\[
+F(3)=1-j=\operatorname{conj}(1+j)=F^*(1).
+\]
+
+$F(0)$ và $F(2)$ là số thực nên tự liên hợp.
+
+\subsection*{b) DFT 2D của $g=\begin{bmatrix}1&3\\5&7\end{bmatrix}$ -- 0,5 điểm}
+
+\[
+G(u,v)=\sum_x\sum_y g(x,y)
+e^{-j2\pi(ux/M+vy/N)}.
+\]
+
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$G(u,v)$ & Tính & Kết quả & $|G|$\\
+\midrule
+$G(0,0)$ & $1+3+5+7$ & 16 & 16\\
+$G(0,1)$ & $(1-3)+(5-7)$ & -4 & 4\\
+$G(1,0)$ & $(1+3)-(5+7)$ & -8 & 8\\
+$G(1,1)$ & $(1-3)-(5-7)$ & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$G(0,0)=16$ là thành phần DC. Ngoài ra
+\[
+|G(1,0)|=8>|G(0,1)|=4,
+\]
+thể hiện biến thiên theo hàng mạnh hơn biến thiên theo cột trong ví dụ.
+
+\subsection*{c) ILPF, BLPF bậc 2, GLPF -- $D_0=2$, tâm (4,4) -- 1,0 điểm}
+
+\[
+D(u,v)=\sqrt{(u-4)^2+(v-4)^2}.
+\]
+
+\[
+H_{\mathrm{ILPF}}=
+\begin{cases}
+1,&D\le D_0,\\
+0,&D>D_0.
+\end{cases}
+\]
+
+\[
+H_{\mathrm{BLPF}}
+=\frac{1}{1+(D/D_0)^{2n}},
+\qquad n=2.
+\]
+
+\[
+H_{\mathrm{GLPF}}
+=e^{-D^2/(2D_0^2)}.
+\]
+
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$(u,v)$ & $D$ & ILPF & BLPF ($n=2$) & GLPF\\
+\midrule
+$(4,4)$ & 0 & 1,0000 & 1,0000 & 1,0000\\
+$(4,5)$ & 1 & 1,0000 & 0,9412 & 0,8825\\
+$(4,6)$ & 2 & 1,0000 & 0,5000 & 0,6065\\
+$(6,6)$ & $2\sqrt2\approx2,828$ & 0,0000 & 0,2000 & 0,3679\\
+$(0,0)$ & $4\sqrt2\approx5,657$ & 0,0000 & 0,0154 & 0,0183\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+ILPF có bước nhảy đột ngột $1\rightarrow0$, tương ứng với hàm chữ nhật trong miền tần số; biến đổi Fourier nghịch liên quan đến hàm sinc nên có thể gây ringing/Gibbs. GLPF chuyển về 0 liên tục và mượt nên không tạo dao động phụ theo cơ chế này.
+
+\subsection*{d) Lọc trong miền tần số: Padding và quy trình -- 0,75 điểm}
+
+\textbf{Kích thước padding tối thiểu:}
+
+\[
+P=M+m-1=8+3-1=10.
+\]
+
+Do đó padding tối thiểu là $10\times10$. Thực tế nên dùng lũy thừa 2 gần nhất lớn hơn hoặc bằng 10, tức $16\times16$.
+
+Padding đủ giúp tránh hiện tượng wrap-around/aliasing do tích chập tuần hoàn của DFT.
+
+\textbf{Quy trình lọc đầy đủ:}
+
+\begin{center}
+\begin{tabular}{clcc}
+\toprule
+Bước & Thao tác & Kích thước & Tâm phổ\\
+\midrule
+1 & Zero-padding ảnh $f$ (8$\times$8) $\rightarrow F_{\rm pad}$ & 10$\times$10 hoặc 16$\times$16 & --\\
+2 & Zero-padding kernel $h$ (3$\times$3) $\rightarrow H_{\rm pad}$, căn tâm & 10$\times$10 hoặc 16$\times$16 & --\\
+3 & DFT 2D: $F=DFT(F_{\rm pad})$ & 10$\times$10 & (0,0)\\
+4 & DFT 2D: $H=DFT(H_{\rm pad})$ & 10$\times$10 & (0,0)\\
+5 & Dịch tâm phổ: $F_{\rm shift}=fftshift(F)$ & 10$\times$10 & (5,5)\\
+6 & Nhân: $G_{\rm shift}=F_{\rm shift}\times H_{\rm shift}$ & 10$\times$10 & (5,5)\\
+7 & Dịch ngược: $G=ifftshift(G_{\rm shift})$ & 10$\times$10 & (0,0)\\
+8 & IDFT: $g_{\rm pad}=IDFT(G)$ & 10$\times$10 & --\\
+9 & Cắt lấy vùng 8$\times$8 góc trái trên & 8$\times$8 & --\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Bước dịch tâm có thể thay bằng phép nhân ảnh với
+\[
+(-1)^{x+y}
+\]
+trước DFT.
+
+\section*{Tóm tắt}
+
+Tài liệu gồm 4 câu, tập trung vào:
+
+\begin{enumerate}[leftmargin=*]
+\item Số hóa ảnh, dung lượng, khoảng cách và tính liên thông.
+\item Biến đổi điểm, Gamma, giãn tương phản và cân bằng histogram.
+\item Lọc không gian: trung bình, trung vị, Laplace và Gauss tách được.
+\item DFT 1D/2D, bộ lọc ILPF/BLPF/GLPF và quy trình lọc tần số có padding.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,108 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\newcommand{\ero}{\ominus}
+\newcommand{\dil}{\oplus}
+
+\title{Bài 2: Câu hỏi ôn tập (Hình thái học ảnh)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Câu 1. Định nghĩa các phép toán tập hợp}
+\begin{itemize}
+  \item \textbf{Tịnh tiến:} $(A)_x=\{a+x \mid a\in A\}$, dịch toàn bộ $A$ theo vectơ $x$.
+  \item \textbf{Phản xạ:} $\hat{A}=\{-a \mid a\in A\}$, lấy đối xứng $A$ qua gốc tọa độ.
+  \item \textbf{Bù:} $A^c=\{x \mid x\notin A\}$, gồm các điểm không thuộc $A$.
+  \item \textbf{Hiệu:} $A-B=A\cap B^c=\{x \mid x\in A,\ x\notin B\}$.
+\end{itemize}
+
+\section*{Câu 2. Phần tử cấu trúc (SE)}
+SE là tập nhỏ (mẫu, ``đầu dò'') dùng để quét qua ảnh và kiểm tra, biến đổi cấu trúc cục bộ.
+
+\textbf{Ảnh hưởng:}
+\begin{itemize}
+  \item \textbf{Hình dạng:} quyết định hướng và đặc trưng bị tác động. SE chữ thập chỉ xử lý theo hướng ngang/dọc, SE vuông xử lý đều theo cả 8 hướng, SE đường thẳng chỉ ảnh hưởng theo một hướng, SE tròn giữ hình dạng tự nhiên.
+  \item \textbf{Kích thước:} SE càng lớn thì hiệu ứng càng mạnh. Xói mòn loại bỏ được đối tượng lớn hơn, giãn nở lấp được khe/lỗ rộng hơn, nhưng mất nhiều chi tiết hơn và tốn tính toán hơn.
+\end{itemize}
+
+\section*{Câu 3. Xói mòn và giãn nở}
+\begin{itemize}
+  \item \textbf{Xói mòn:} $A\ero B=\{z \mid (B)_z\subseteq A\}$. Điểm $z$ được giữ lại nếu SE đặt tại $z$ nằm hoàn toàn trong $A$.\\
+  \emph{Hiệu ứng:} đối tượng co lại, loại bỏ nhiễu nhỏ, tách các đối tượng dính nhau, mở rộng lỗ.
+  \item \textbf{Giãn nở:} $A\dil B=\{z \mid (\hat{B})_z\cap A\neq\emptyset\}$. Điểm $z$ được giữ nếu SE (phản xạ) đặt tại $z$ giao với $A$.\\
+  \emph{Hiệu ứng:} đối tượng nở ra, lấp lỗ và khe hẹp, nối các đối tượng gần nhau.
+\end{itemize}
+
+\section*{Câu 4. Tính đối ngẫu giữa xói mòn và giãn nở}
+Cần chứng minh: $(A\ero B)^c=A^c\dil\hat{B}$.
+\begin{align*}
+(A\ero B)^c &=\{z \mid (B)_z\not\subseteq A\}\\
+&=\{z \mid (B)_z\cap A^c\neq\emptyset\}
+  \quad(\text{vì } B\not\subseteq A \text{ nghĩa là có phần tử của } B \text{ nằm ngoài } A)\\
+&=A^c\dil\hat{B}. \qquad\blacksquare
+\end{align*}
+Tương tự, $(A\dil B)^c=A^c\ero\hat{B}$. Vậy xói mòn ảnh nền chính là giãn nở đối tượng (và ngược lại).
+
+\section*{Câu 5. Phép mở, phép đóng và tính lũy đẳng}
+\begin{itemize}
+  \item \textbf{Mở:} $A\circ B=(A\ero B)\dil B$. Làm mịn đường viền, cắt cầu nối hẹp, loại các chi tiết nhỏ hơn SE.
+  \item \textbf{Đóng:} $A\bullet B=(A\dil B)\ero B$. Lấp lỗ nhỏ và khe hẹp, nối các phần gần nhau.
+\end{itemize}
+
+\textbf{Vì sao lũy đẳng:} $(A\circ B)\circ B=A\circ B$ và $(A\bullet B)\bullet B=A\bullet B$.
+
+Mở là hợp của mọi bản sao của $B$ nằm gọn trong $A$. Sau lần mở đầu tiên, kết quả đã được phủ hoàn toàn bởi các bản sao $B$, nên mở lần nữa không loại thêm gì. Đóng lũy đẳng theo đối ngẫu. Do đó lặp lại phép mở/đóng với cùng SE không thay đổi kết quả.
+
+\section*{Câu 6. So sánh phép mở với phép xói mòn về kích thước đối tượng}
+Xói mòn làm \emph{toàn bộ} đối tượng co nhỏ lại (kích thước giảm theo SE). Mở $=$ xói mòn rồi giãn nở, nên phần đối tượng đủ lớn chứa được SE được khôi phục về kích thước gần như ban đầu, chỉ các chi tiết nhỏ hơn SE bị loại bỏ hẳn.
+
+$\Rightarrow$ Mở giữ kích thước đối tượng, còn xói mòn làm nó nhỏ đi.
+
+\section*{Câu 7. Thuật toán trích biên và lấp lỗ}
+\textbf{Trích biên:}
+\begin{itemize}
+  \item Biên trong: $\beta(A)=A-(A\ero B)$
+  \item Biên ngoài: $(A\dil B)-A$
+  \item $B$ thường là SE $3\times3$ (vuông hoặc chữ thập).
+\end{itemize}
+
+\textbf{Lấp lỗ:} chọn điểm $X_0$ nằm bên trong lỗ, lặp
+\[
+X_k=(X_{k-1}\dil B)\cap A^c,\qquad k=1,2,\dots
+\]
+đến khi $X_k=X_{k-1}$. Kết quả $A\cup X_k$ là vùng đã được lấp lỗ. Ở đây $B$ là SE chữ thập (kết nối-4) và phép giao với $A^c$ giữ cho vùng lan không vượt qua biên.
+
+\section*{Câu 8. Trích thành phần liên thông; kết nối-4, kết nối-8}
+Chọn điểm khởi đầu $X_0\in A$, lặp
+\[
+X_k=(X_{k-1}\dil B)\cap A
+\]
+đến khi $X_k=X_{k-1}$. Khi đó $X_k$ là một thành phần liên thông chứa $X_0$. Lặp lại với điểm chưa gán nhãn để tìm các thành phần còn lại.
+\begin{itemize}
+  \item \textbf{Kết nối-4:} các pixel liên thông nếu kề nhau theo 4 hướng (trên, dưới, trái, phải) $\to$ dùng SE chữ thập.
+  \item \textbf{Kết nối-8:} kề nhau theo cả 8 hướng, gồm cả đường chéo $\to$ dùng SE vuông $3\times3$.
+\end{itemize}
+
+\section*{Câu 9. Hit-or-miss dùng để làm gì? Ví dụ}
+Dùng để \textbf{phát hiện một hình dạng/cấu hình pixel cụ thể} (khớp mẫu) trong ảnh nhị phân, dựa trên hai SE: $B_1$ cho đối tượng, $B_2$ cho nền:
+\[
+A\circledast B=(A\ero B_1)\cap(A^c\ero B_2)
+\]
+\emph{Ví dụ:} tìm điểm cô lập (pixel $1$ mà cả 8 lân cận đều là $0$), hoặc phát hiện các góc, điểm cuối đường. Nó cũng là cơ sở của các thuật toán làm mảnh (thinning) và tỉa nhánh (pruning).
+
+\section*{Câu 10. Top-hat giải quyết bài toán gì trong phân vùng ảnh?}
+Top-hat giải quyết bài toán \textbf{nền không đồng đều} (chiếu sáng không đều) khiến ngưỡng hóa toàn cục thất bại.
+\begin{itemize}
+  \item \textbf{White top-hat:} $T(f)=f-(f\circ B)$, trích các đối tượng sáng nhỏ hơn SE trên nền tối.
+  \item \textbf{Black top-hat:} $(f\bullet B)-f$, trích các đối tượng tối nhỏ hơn SE trên nền sáng.
+\end{itemize}
+Phép mở/đóng ước lượng nền, trừ đi sẽ loại bỏ nền biến thiên chậm, giúp việc phân ngưỡng và tách đối tượng (ví dụ ký tự, hạt, tế bào) ổn định hơn.
+
+\end{document}

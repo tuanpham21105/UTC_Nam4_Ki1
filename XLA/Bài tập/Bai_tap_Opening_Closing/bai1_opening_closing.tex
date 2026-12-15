@@ -1,0 +1,162 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setcounter{MaxMatrixCols}{10}
+
+\newcommand{\ero}{\ominus}
+\newcommand{\dil}{\oplus}
+
+\title{Bài 1: Opening and Closing Practice}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Dữ liệu đề bài}
+
+\[
+X=\begin{bmatrix}
+0&1&1&0&0&1&0&0\\
+1&1&0&0&0&1&1&0\\
+0&1&1&0&1&1&1&1\\
+1&1&0&1&1&1&1&1\\
+1&0&1&1&1&1&0&0\\
+1&0&0&1&0&1&1&1\\
+1&0&1&1&1&0&1&0\\
+1&0&0&0&1&1&1&1
+\end{bmatrix},\quad
+B_1=\begin{bmatrix}0&1&0\\1&1&1\\0&1&0\end{bmatrix},\quad
+B_2=\begin{bmatrix}1&0&0\\0&1&1\\1&0&0\end{bmatrix}
+\]
+
+\textbf{Quy ước:} gốc của $B$ là phần tử tâm (hàng 2, cột 2); ngoài ảnh coi là $0$.
+\begin{itemize}
+  \item Mở: $X\circ B=(X\ero B)\dil B$
+  \item Đóng: $X\bullet B=(X\dil B)\ero B$
+  \item Với $B_2$ (không đối xứng), phép giãn nở dùng $B$ phản xạ qua gốc.
+\end{itemize}
+
+\section*{Với $B_1$ (hình chữ thập)}
+
+Xói mòn $X\ero B_1$:
+\[
+\begin{bmatrix}
+0&0&0&0&0&0&0&0\\
+0&0&0&0&0&0&0&0\\
+0&0&0&0&0&1&1&0\\
+0&0&0&0&1&1&0&0\\
+0&0&0&1&0&0&0&0\\
+0&0&0&0&0&0&0&0\\
+0&0&0&0&0&0&0&0\\
+0&0&0&0&0&0&0&0
+\end{bmatrix}
+\]
+
+Mở $X\circ B_1=(X\ero B_1)\dil B_1$:
+\[
+\begin{bmatrix}
+0&0&0&0&0&0&0&0\\
+0&0&0&0&0&1&1&0\\
+0&0&0&0&1&1&1&1\\
+0&0&0&1&1&1&1&0\\
+0&0&1&1&1&1&0&0\\
+0&0&0&1&0&0&0&0\\
+0&0&0&0&0&0&0&0\\
+0&0&0&0&0&0&0&0
+\end{bmatrix}
+\]
+
+Giãn nở $X\dil B_1$:
+\[
+\begin{bmatrix}
+1&1&1&1&1&1&1&0\\
+1&1&1&0&1&1&1&1\\
+1&1&1&1&1&1&1&1\\
+1&1&1&1&1&1&1&1\\
+1&1&1&1&1&1&1&1\\
+1&1&1&1&1&1&1&1\\
+1&1&1&1&1&1&1&1\\
+1&1&1&1&1&1&1&1
+\end{bmatrix}
+\]
+
+Đóng $X\bullet B_1=(X\dil B_1)\ero B_1$:
+\[
+\begin{bmatrix}
+0&0&0&0&0&0&0&0\\
+0&1&0&0&0&1&1&0\\
+0&1&1&0&1&1&1&0\\
+0&1&1&1&1&1&1&0\\
+0&1&1&1&1&1&1&0\\
+0&1&1&1&1&1&1&0\\
+0&1&1&1&1&1&1&0\\
+0&0&0&0&0&0&0&0
+\end{bmatrix}
+\]
+
+\section*{Với $B_2$}
+
+Xói mòn $X\ero B_2$:
+\[
+\begin{bmatrix}
+0&0&0&0&0&0&0&0\\
+0&0&0&0&0&0&0&0\\
+0&1&0&0&0&0&1&0\\
+0&0&0&1&0&1&1&0\\
+0&0&0&0&1&0&0&0\\
+0&0&0&0&0&1&0&0\\
+0&0&0&0&0&0&0&0\\
+0&0&0&0&0&0&0&0
+\end{bmatrix}
+\]
+
+Mở $X\circ B_2$:
+\[
+\begin{bmatrix}
+0&0&0&0&0&0&0&0\\
+1&0&0&0&0&1&0&0\\
+0&1&1&0&1&1&1&1\\
+1&0&0&1&1&1&1&1\\
+0&0&1&0&1&1&0&0\\
+0&0&0&1&0&1&1&0\\
+0&0&0&0&1&0&0&0\\
+0&0&0&0&0&0&0&0
+\end{bmatrix}
+\]
+
+Giãn nở $X\dil B_2$:
+\[
+\begin{bmatrix}
+1&1&1&1&1&1&1&0\\
+1&1&1&1&1&1&1&1\\
+1&1&1&1&1&1&1&1\\
+1&1&1&1&1&1&1&1\\
+1&1&1&1&1&1&1&0\\
+1&1&1&1&1&1&1&1\\
+1&1&1&1&1&1&1&1\\
+1&1&1&1&1&1&1&1
+\end{bmatrix}
+\]
+
+Đóng $X\bullet B_2$:
+\[
+\begin{bmatrix}
+0&0&0&0&0&0&0&0\\
+0&1&1&1&1&1&1&0\\
+0&1&1&1&1&1&1&0\\
+0&1&1&1&1&1&1&0\\
+0&1&1&1&1&1&0&0\\
+0&1&1&1&1&1&1&0\\
+0&1&1&1&1&1&1&0\\
+0&0&0&0&0&0&0&0
+\end{bmatrix}
+\]
+
+\medskip
+\textbf{Lưu ý:} hàng/cột biên của kết quả ``đóng'' bằng $0$ là do quy ước ngoài ảnh $=0$ (hiệu ứng biên). Nếu giáo viên dùng quy ước khác (đệm $1$ hoặc bỏ qua biên), phần viền sẽ khác, còn phần lõi giữ nguyên.
+
+\end{document}

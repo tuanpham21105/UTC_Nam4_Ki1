@@ -1,0 +1,305 @@
+<mxfile host="Electron">
+  <diagram name="Page-1" id="Wx6MOwJS6YVj11Eu6YiR">
+    <mxGraphModel dx="1508" dy="2045" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-3" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Xử lý ảnh" vertex="1">
+          <mxGeometry height="60" width="120" x="360" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-5" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-7" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-6" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-2" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Phát hiện tràn dầu trên biển với ảnh SAR" vertex="1">
+          <mxGeometry height="60" width="120" x="360" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-9" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-8" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-42" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-41" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-63" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="9Pu8yUwXml2_9OwprA_H-62" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-80" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="9Pu8yUwXml2_9OwprA_H-79" value="">
+          <mxGeometry relative="1" x="-0.1838" as="geometry">
+            <mxPoint x="939" y="540.0000000000005" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-4" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Tạo vùng tràn dầu ứng viên bằng XLA" vertex="1">
+          <mxGeometry height="60" width="120" x="640" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-6" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Học máy phân biệt vùng tràn dầu và vùng giống tràn dầu" vertex="1">
+          <mxGeometry height="60" width="120" x="80" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-11" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-10" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-13" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-12" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-15" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-14" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-44" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-43" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-8" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="B1: Tiền xử lý" vertex="1">
+          <mxGeometry height="60" width="120" x="880" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-17" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-16" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-19" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-18" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-21" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-20" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-10" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="B1.1: Chuẩn hóa đầu vào" vertex="1">
+          <mxGeometry height="60" width="120" x="880" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-25" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-24" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-27" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-26" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-29" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-28" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-12" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="B1.2: Xử lý biên bằng đệm" vertex="1">
+          <mxGeometry height="60" width="120" x="1080" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-31" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-30" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-33" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-32" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-35" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-34" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-14" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="B1.3: Lọc khử nhiễu" vertex="1">
+          <mxGeometry height="60" width="120" x="1600" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-16" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Lý do: Thuận tiện cho máy tính" vertex="1">
+          <mxGeometry height="60" width="120" x="720" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-18" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Thuật toán: Công thức chuẩn hóa từ khoảng [0, 255] về [0.0, 1.0]" vertex="1">
+          <mxGeometry height="60" width="160" x="860" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-20" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Mô tả: Chưa biến đổi ảnh, chỉ biến đổi ma trận dạng số của ảnh, mỗi bit gốc có khoảng giá trị [0, 255] được chuyển thành [0.0, 1.0]" vertex="1">
+          <mxGeometry height="80" width="160" x="540" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-24" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Lý do: Hỗ trợ của sổ lọc" vertex="1">
+          <mxGeometry height="60" width="120" x="1080" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-26" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="&amp;nbsp;Thuật toán: Đệm Reflecting" vertex="1">
+          <mxGeometry height="60" width="130" x="1235" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-37" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-36" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-38" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-36" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-40" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-39" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-28" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Mô tả: Sử dụng lọc Reflecting mở rộng ảnh từ 256x256 thêm biên thành 262x262, ảnh có biến đối" vertex="1">
+          <mxGeometry height="60" width="170" x="1390" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-30" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Thuật toán: Lọc khử nhiễu Lee MMSE 7x7" vertex="1">
+          <mxGeometry height="60" width="120" x="1600" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-32" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Lý do: Hoạt động tốt với ảnh SAR so với các thuật toán khác" vertex="1">
+          <mxGeometry height="60" width="120" x="1760" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-34" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Mô tả: Sử dụng bộ lọc khử nhiễu Lee để làm mượt ảnh, ảnh có biến đổi" vertex="1">
+          <mxGeometry height="60" width="120" x="1920" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-36" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Biên được mở rộng là r=3, do cửa sổ lọc là 7x7 nên 7/2=3" vertex="1">
+          <mxGeometry height="60" width="120" x="1430" y="-60" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-39" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Ảnh mở rộng theo công thức&lt;br&gt;(H + 2r) x (W + 2r)" vertex="1">
+          <mxGeometry height="60" width="120" x="1280" y="-60" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-47" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-41" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-46" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-41" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="B2: Phân ngưỡng nhị phân hóa" vertex="1">
+          <mxGeometry height="60" width="120" x="880" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-43" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Kết quả: Ảnh được mở rộng thêm biên, khử nhiễu, ma trận số của ảnh được chuyển đổi sang khoảng số thuận tiện để tính toán hơn" vertex="1">
+          <mxGeometry height="80" width="200" x="2080" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-49" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-48" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-50" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-48" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-54" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-46" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="9Pu8yUwXml2_9OwprA_H-53" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-46" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="2 phương pháp&lt;br&gt;Phương pháp đã chọn là Otsu" vertex="1">
+          <mxGeometry height="60" width="120" x="1040" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-56" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-55" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-57" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-55" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-61" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-48" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="9Pu8yUwXml2_9OwprA_H-60" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-48" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Thuật toán Otsu" vertex="1">
+          <mxGeometry height="60" width="120" x="1200" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-53" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Thuật toán NiBlack" vertex="1">
+          <mxGeometry height="60" width="120" x="1200" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-55" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Lý do: Áp dụng trên ảnh SAR tốt hơn NiBlack" vertex="1">
+          <mxGeometry height="60" width="120" x="1400" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-60" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Mô tả: Otsu giúp xóa các vùng xám ở giữa, chuyển ảnh về dạng trắng đen nhị phân" vertex="1">
+          <mxGeometry height="80" width="200" x="1400" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-65" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-62" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-64" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-73" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-62" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="9Pu8yUwXml2_9OwprA_H-72" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-62" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="B3: Hậu xử lý" vertex="1">
+          <mxGeometry height="60" width="120" x="880" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-67" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-66" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-71" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-64" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="9Pu8yUwXml2_9OwprA_H-70" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-64" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="B3.1: Lọc diện tích tối thiểu" vertex="1">
+          <mxGeometry height="60" width="120" x="1040" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-66" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Lý do &amp;amp; Mô tả: Xóa bỏ các vùng các đốm trắng/đen nhỏ li ti trên ảnh sau phân ngưỡng, chỉ giữ lại các vệt khối lớn." vertex="1">
+          <mxGeometry height="90" width="160" x="1200" y="865" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-70" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Thuật toán: Lọc diện tích tối thiểu Amin = 64 pixel" vertex="1">
+          <mxGeometry height="60" width="160" x="1200" y="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-75" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-72" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-74" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-78" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-72" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="9Pu8yUwXml2_9OwprA_H-77" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-72" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="B3.2: Gán nhãn thành phần liên thông (CCL)" vertex="1">
+          <mxGeometry height="80" width="120" x="1040" y="1120" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-74" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Lý do &amp;amp; Mô tả: Gom các pixel cùng màu dính liên thành các vùng ứng viên" vertex="1">
+          <mxGeometry height="80" width="160" x="1200" y="1120" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-77" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Thuật toán: Run-Length Encoding kết hợp Union-Find và nén đường đi" vertex="1">
+          <mxGeometry height="60" width="160" x="1200" y="1280" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-82" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-81" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-84" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-83" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="1470" />
+              <mxPoint x="1020" y="1590" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-86" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-85" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="1470" />
+              <mxPoint x="1020" y="1690" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-88" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-87" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="1470" />
+              <mxPoint x="1020" y="1790" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-90" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-89" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="1470" />
+              <mxPoint x="1020" y="1890" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-92" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-91" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="1470" />
+              <mxPoint x="1020" y="1990" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-94" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-93" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="1470" />
+              <mxPoint x="1020" y="2090" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-96" edge="1" parent="1" source="9Pu8yUwXml2_9OwprA_H-79" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="9Pu8yUwXml2_9OwprA_H-95" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="1470" />
+              <mxPoint x="1020" y="2190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-79" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="B4: Trích xuất 8 đặc trưng" vertex="1">
+          <mxGeometry height="60" width="120" x="880" y="1440" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-81" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Tỷ lệ diện tích" vertex="1">
+          <mxGeometry height="60" width="120" x="1040" y="1440" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-83" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Độ thuôn dài" vertex="1">
+          <mxGeometry height="60" width="120" x="1040" y="1560" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-85" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Độ lấp đầy hộp bao" vertex="1">
+          <mxGeometry height="60" width="120" x="1040" y="1660" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-87" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Độ phức tạp đường biên" vertex="1">
+          <mxGeometry height="60" width="120" x="1040" y="1760" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-89" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Cường độ mức xám SAR trung bình" vertex="1">
+          <mxGeometry height="60" width="120" x="1040" y="1860" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-91" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Độ lệch chuẩn mức xám nội vùng" vertex="1">
+          <mxGeometry height="60" width="120" x="1040" y="1960" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-93" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Độ dốc biên trung bình Sobel" vertex="1">
+          <mxGeometry height="60" width="120" x="1040" y="2060" as="geometry" />
+        </mxCell>
+        <mxCell id="9Pu8yUwXml2_9OwprA_H-95" parent="1" style="whiteSpace=wrap;html=1;rounded=0;" value="Độ tương phản với vành đai nền 5 pixel bao ngoài" vertex="1">
+          <mxGeometry height="60" width="120" x="1040" y="2160" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
