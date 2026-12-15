@@ -1,0 +1,27 @@
+Kiểm thử thủ công giao diện
+	Admin
+		Tổng quan
+			Nút Quản lý tài khoản chuyển hướng sang path /admin/users, path ko tồn tại gây 404
+		Quản lý tài khoản
+			Số lượng hiển thị tài khoản các loại của Filter đang hiển thị sai số lượng -> Kiến nghị bỏ hẳn số
+			Nút filter trạng thái chỉ diễn ra trên FE mà ko thực hiện request lấy data mới
+		Quản lý lớp học
+			Tạo lớp học
+				Thừa tạo mã định danh cho lớp -> Kiến nghị xóa
+			Thừa Kho lớp học
+			Chưa chỉnh được ngày băt đầu, kết thúc
+			Lớp đã hủy và lớp đã hoàn thành khác gì nhau -> Thừa mục lớp đã hủy
+		Quản lý giáo viên 
+			Tạo GV
+				Thừa GV code
+				Mật khẩu khởi tạo ko điền tạo random, ko thông báo lại
+		Quản lý học viên
+			Tạo học viên
+				Thừa HV code
+	Teacher
+		Quản lý lớp học 
+			Xem thành viên lớp ko hiển thị email
+			Bài tập Draft hiển thị Đang đóng
+			Thừa điền khoảng thời gian nộp bài
+	Student
+		Học viên xem kết quả đúng và làm lại lần nữa với kết quả đúng

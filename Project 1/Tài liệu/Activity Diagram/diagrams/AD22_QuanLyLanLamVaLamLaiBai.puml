@@ -1,0 +1,34 @@
+@startuml
+title Quản lý lần làm và làm lại bài
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Xem kết quả bài tập đã nộp;
+:Nhấn "Làm lại bài tập";
+
+|Hệ thống|
+if (Đủ điều kiện làm lại?) then (Còn lượt & Đang mở)
+  :Tạo một lượt làm bài mới;
+  :Chuyển vào giao diện làm bài;
+  |Học viên|
+  :Bắt đầu thực hiện bài làm mới;
+else (Hết lượt / Đã khóa)
+  |Hệ thống|
+  :Thông báo không được phép làm lại;
+endif
+
+|Học viên|
+stop
+@enduml

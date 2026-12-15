@@ -1,0 +1,35 @@
+@startuml
+title Xem bài tập
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Vào danh sách bài tập của lớp;
+:Chọn bài tập cần xem;
+
+|Hệ thống|
+if (Trạng thái bài tập?) then (Đang mở)
+  :Hiển thị đề bài, yêu cầu và thời lượng;
+  |Học viên|
+  :Nhấn "Bắt đầu làm bài";
+  |Hệ thống|
+  :Chuyển đến giao diện làm bài;
+else (Đã khóa / Chưa mở)
+  :Hiển thị thông tin tổng quan;
+  :Thông báo chưa cho phép làm bài;
+endif
+
+|Học viên|
+stop
+@enduml

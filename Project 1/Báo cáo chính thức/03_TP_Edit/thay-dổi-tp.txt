@@ -1,0 +1,160 @@
+ Kiểm thử API & Hiệu năng: Công cụ kiểm thử RESTful API và kịch bản đo kiểm tải, hiệu
+năng hệ thống. 
+-thừa phần hiệu năng .
+
+Các công cụ hỗ trợ (GitHub, GitHub Issues, Trello board, Excel Master Test Matrix, Qase, Postman,
+Selenium WebDriver) hoạt động bình thường trong suốt dự án. 
+-chỉ để excel bỏ phần Master Test Matrix
+
+Người dùng cuối sử dụng các trình duyệt hiện đại (Google Chrome, Microsoft Edge, Mozilla
+Firefox phiên bản mới nhất) với kết nối Internet ổn định. 
+-bỏ phần Mozilla Firefox
+
+Phần cứng/Phần mềm: chỉ kiểm thử trên môi trường trình duyệt web (Chrome, Edge, Firefox trên
+desktop và responsive mobile phổ biến), không phát triển hay kiểm thử ứng dụng di động native.
+- bỏ phần Firefox 
+
+- Quản lý ca kiểm thử linh hoạt: Áp dụng cơ chế quản lý song hành: duy trì toàn bộ Master Test
+Case Matrix trên bảng tính chuẩn hóa và đồng bộ lên nền tảng quản lý kiểm thử trực tuyến theo
+từng đợt chạy để đảm bảo tính lưu trữ lâu dài và kiểm soát tốt dữ liệu.
+ -Quản lý ca kiểm thử linh hoạt: Sử dụng Qase làm nền tảng chính để xây dựng, tổ chức, quản lý và thực thi các Test Case. Kết hợp bảng tính Excel làm công cụ hỗ trợ .
+
+Hiệu năng: khi nhiều học viên cùng làm bài, nộp bài hoặc kích hoạt chấm chữa AI đồng thời
+(đặc biệt vào thời điểm cận deadline bài tập), hệ thống có thể phản hồi chậm hoặc nghẽn kết nối
+database pool. Rủi ro này được kiểm soát bằng các kịch bản kiểm thử tải (load testing).
+- loại bỏ Rủi ro này được kiểm soát bằng các kịch bản kiểm thử tải (load testing).
+
+
+Kiểm thử vận hành (Operational Testing): kiểm tra hiệu năng bằng công cụ đo tải, độ ổn định
+kết nối cơ sở dữ liệu và khả năng phục hồi an toàn khi dịch vụ AI bên thứ ba gián đoạn hoặc chạm
+giới hạn gọi (rate limit).
+
+- vì không kiểm tra hiệu nng bằng công cụ đo tải nên có thể thay bằng "Kiểm thử vận hành (Operational Testing): Kiểm tra khả năng xử lý các tình huống lỗi trong quá trình vận hành hệ thống, bao gồm lỗi kết nối cơ sở dữ liệu, dịch vụ AI bên thứ ba không phản hồi hoặc vượt giới hạn yêu cầu (rate limit). Tập trung đánh giá khả năng hiển thị thông báo lỗi phù hợp, xử lý ngoại lệ và đảm bảo hệ thống không phát sinh hành vi bất thường khi các dịch vụ phụ thuộc gặp sự cố."
+
+ Quản lý ma trận ca kiểm thử (Master Test Case Matrix): Duy trì trên bảng tính Excel chuẩn
+hóa để đảm bảo tính toàn diện, thuận tiện lưu trữ và theo dõi dài hạn.
+-thay bằng 'Quản lý ca kiểm thử (Test Case Management): Sử dụng nền tảng Qase làm công cụ chính để xây dựng, tổ chức và quản lý các Test Case, Test Suite và Test Run; theo dõi kết quả thực thi, trạng thái kiểm thử và lưu trữ minh chứng. Bảng tính Excel được sử dụng bổ trợ khi cần xuất dữ liệu, sao lưu và tổng hợp kết quả phục vụ báo cáo, đảm bảo khả năng truy vết và quản lý lâu dài.'
+
+Kiểm tra tài liệu hướng dẫn sử dụng để đảm bảo người dùng thao tác trực quan.
+-có thể bỏ phần này vì nhóm không viết tài liệu hứng dẫn sử dụng
+
+ORR (Operational Readiness Review – Đánh giá sẵn sàng cho vận hành): thực hiện sau kiểm
+thử tải k6 và kiểm thử bảo mật, đảm bảo hệ thống sẵn sàng cho giai đoạn hoàn thiện và nghiệm
+thu bảo vệ đồ án.
+- vì không có kiểm thủ hiệu năng nên phahf này thay bằng " **ORR (Operational Readiness Review – Đánh giá mức độ sẵn sàng vận hành):** Thực hiện sau khi hoàn thành các hoạt động kiểm thử trong phạm vi đồ án, nhằm rà soát kết quả kiểm thử chức năng, giao diện, tình trạng xử lý lỗi và mức độ đáp ứng các yêu cầu đã xác định, từ đó đánh giá mức độ sẵn sàng của hệ thống cho giai đoạn hoàn thiện và nghiệm thu bảo vệ đồ án."
+
+
+(- Unit Test Backend: Sử dụng JUnit 5 kết hợp Mockito kiểm thử các tầng Controller, Service và
+Repository của Spring Boot; tập trung vào logic xác thực JWT, phân quyền RBAC, quản lý
+vòng đời bài tập, nộp bài và tính điểm tự động. Đảm bảo độ bao phủ mã nguồn ≥ 80%.
+- Unit Test AI Service: Sử dụng Pytest và HTTPX kiểm thử độc lập từng bước trong pipeline
+AI.
+- Unit Test Frontend: Sử dụng Vitest kết hợp React Testing Library kiểm thử các component
+giao diện then chốt: form đăng nhập, form tạo bài tập 4 kỹ năng, audio recorder component,
+trình hiển thị bài nộp và bảng điểm.
+- Integration Test sơ bộ: Xác nhận dữ liệu JSON trả về từ Backend tích hợp đồng bộ với Frontend
+trên các luồng nghiệp vụ chính.)
+-có thể thay bằng "Backend: Sử dụng JUnit/Jupiter và Mockito kiểm thử các thành phần xử lý nghiệp vụ; kết hợp Spring Boot Test và Testcontainers cho kiểm thử tích hợp với cơ sở dữ liệu và các thành phần liên quan.  
+AI Service: Sử dụng Pytest kiểm thử API, xử lý dữ liệu và các thành phần của dịch vụ AI; phân biệt kiểm thử sử dụng mock với kiểm thử tích hợp dịch vụ AI thực tế.  
+Frontend: Sử dụng Vitest và React Testing Library kiểm thử các trang, component và trạng thái giao diện trọng yếu; bổ sung kiểm thử các hàm tiện ích liên quan.  
+Tích hợp: Sử dụng kiểm thử API, Selenium E2E và kiểm thử thủ công để xác nhận trao đổi dữ liệu và hành vi Frontend–Backend trên các luồng nghiệp vụ chính."
+
+Kết quả: Lỗi phát hiện được lập tức ghi nhận trên GitHub Issues. Toàn bộ kịch bản và kết quả
+kiểm thử được quản lý trên Excel Master Test Matrix và đồng bộ vào test run tương ứng trên Qase.
+- thay bằng "Kết quả: Các lỗi phát hiện trong quá trình kiểm thử được ghi nhận và theo dõi trên GitHub Issues. Toàn bộ ca kiểm thử (Test Case), kịch bản thực thi (Test Run) và kết quả kiểm thử được quản lý tập trung trên Qase. Bảng tính Excel được sử dụng bổ trợ khi cần xuất dữ liệu, sao lưu và tổng hợp kết quả phục vụ báo cáo, đảm bảo khả năng truy vết và lưu trữ lâu dài."
+
+
+(4.4. Kiểm thử vận hành (Operational Testing)
+- Mục đích: Đánh giá khả năng chịu tải, độ tin cậy và bảo mật của hệ thống khi vận hành dưới tải
+mô phỏng nhiều học viên thao tác đồng thời.
+- Phạm vi & cách tiếp cận:
+- Kiểm thử hiệu năng (Load Testing): Sử dụng công cụ kiểm thử tải mô phỏng kịch bản người
+dùng cùng làm bài, nộp bài và xem điểm đồng thời; đo đạc chỉ số thời gian phản hồi ở mức
+phân vị 95 (P95) và tỷ lệ lỗi (error rate).
+- Kiểm thử an toàn & Bảo mật: Kiểm tra cơ chế mã hóa mật khẩu, xác thực phiên làm việc, phân
+quyền truy cập và chính sách bảo mật mạng.
+- Kiểm thử khả năng phục hồi (Resilience): Mô phỏng sự cố mạng gián đoạn khi gọi dịch vụ AI;
+xác nhận hệ thống xử lý ngoại lệ an toàn, thông báo rõ ràng cho người dùng và cho phép giáo
+viên chuyển đổi linh hoạt sang chấm bài thủ công mà không làm gián đoạn hệ thống.
+- Kết quả: Tổng hợp các số liệu đo lường hiệu năng P95, độ chịu tải và kết quả bảo mật vào TSR.)
+
+- thay bằng (### 4.4. Kiểm thử vận hành (Operational Testing)
+
+- **Mục đích:** Đánh giá khả năng xử lý lỗi, tính an toàn và mức độ ổn định của hệ thống trong các tình huống vận hành bất thường, nhằm đảm bảo hệ thống có phản hồi phù hợp và hạn chế ảnh hưởng đến người dùng.
+
+- **Phạm vi & cách tiếp cận:**
+
+  - **Kiểm thử an toàn và bảo mật:** Kiểm tra cơ chế xác thực người dùng, quản lý phiên đăng nhập, phân quyền truy cập và khả năng ngăn chặn các thao tác không được phép theo yêu cầu bảo mật của hệ thống.
+  - **Kiểm thử xử lý ngoại lệ:** Kiểm tra phản hồi của hệ thống khi xảy ra lỗi kết nối, dữ liệu đầu vào không hợp lệ hoặc dịch vụ bên thứ ba không phản hồi; xác nhận hệ thống hiển thị thông báo lỗi rõ ràng và không làm phát sinh hành vi bất thường.
+
+- **Kết quả:** Tổng hợp kết quả thực thi các ca kiểm thử thuộc phạm vi trên, ghi nhận trạng thái Pass/Fail và minh chứng trên Qase. Các lỗi phát hiện được theo dõi thông qua GitHub Issues; kết quả được tổng hợp vào báo cáo tổng kết kiểm thử (TSR).)
+
+(4. Kiểm thử vận hành (Operational Testing): Thực hiện vào các đợt phát hành lớn và cuối chu
+kỳ (Sprint 9–10), bao gồm kiểm thử chịu tải, đánh giá thời gian đáp ứng P95, kiểm thử an toàn
+thông tin và kiểm tra cơ chế phục hồi khi gọi dịch vụ AI.)
+-thay bằng "4. Kiểm thử vận hành (Operational Testing): Thực hiện vào các đợt phát hành lớn và cuối chu kỳ (Sprint 9–10), tập trung kiểm tra cơ chế xác thực, phân quyền truy cập, xử lý ngoại lệ. Đánh giá khả năng hiển thị thông báo lỗi phù hợp, bảo toàn dữ liệu và duy trì hoạt động của các chức năng không phụ thuộc vào dịch vụ AI."
+
+Kiểm thử xác nhận là điều kiện tiên quyết để Tester xem xét phê duyệt Pull Request vào nhánh
+develop và kích hoạt quy trình triển khai Staging 
+- thay bằng **Kiểm thử xác nhận:** Sau khi hoàn thành việc phát triển hoặc sửa lỗi, các thay đổi được kiểm tra để xác nhận đáp ứng yêu cầu và không phát sinh lỗi ảnh hưởng đến chức năng liên quan. Kết quả kiểm thử được ghi nhận trên Qase và sử dụng làm cơ sở để nhóm xem xét, phê duyệt Pull Request vào nhánh develop và triển khai lên môi trường kiểm thử (Staging) nếu có.
+
+
+(5.3. Hoạt động hỗ trợ kiểm thử và Quy trình Handoff
+Nhóm vận hành theo quy trình bàn giao tạo tác sản xuất (Production Artifacts Handoff) chuẩn mực:
+- Handoff từ Đội phát triển sang Tester: Khi một tính năng hoàn thành, Developer bàn giao tài
+liệu và kịch bản tương tác.
+- Thực thi kiểm thử và Lưu trữ báo cáo: Tester (Nguyễn Văn Tú) thực hiện kiểm thử theo các
+kịch bản đã định nghĩa trong Master Test Matrix và nền tảng kiểm thử; xuất bản báo cáo kiểm thử
+chi tiết theo từng đợt chạy.
+- Thẩm quyền phê duyệt nghiệm thu kiểm thử: Nhằm đảm bảo tính khách quan và nghiêm ngặt
+của quy trình đảm bảo chất lượng, chỉ duy nhất Tester chính (Nguyễn Văn Tú) có thẩm quyền
+xác nhận đạt yêu cầu kiểm thử và phê duyệt nghiệm thu hoàn thành (Done) cho các hạng mục
+công việc của từng sprint.
+- Họp Scrum định kỳ hằng tuần: Họp Sprint Planning vào đầu tuần và Sprint Review / Retrospective
+vào cuối tuần để đánh giá tiến độ test run, tổng kết tỷ lệ lỗi và thống nhất kế hoạch xử lý bug cho
+sprint tiếp theo.
+- Kiểm soát thay đổi (Change Control): Mọi điều chỉnh liên quan đến yêu cầu nghiệp vụ hoặc
+cấu trúc dữ liệu ảnh hưởng đến phạm vi kiểm thử phải được lập phiếu yêu cầu thay đổi, do Project
+Manager (Hồ Việt Tùng) xem xét phê duyệt theo quy trình kiểm soát thay đổi.
+- Báo cáo tổng kết (Test Summary Report – TSR): Lập sau mỗi sprint và sau các đợt kiểm thử
+lớn (xem mục 10.4) để đánh giá mức độ đạt yêu cầu và độ sẵn sàng của sản phẩm.)
+-thay bằng "### 5.3. Hoạt động hỗ trợ kiểm thử và Quy trình Handoff
+
+Nhóm áp dụng quy trình phối hợp và bàn giao giữa Developer, Tester và Project Manager nhằm đảm bảo các chức năng được kiểm tra, lỗi được theo dõi và kết quả kiểm thử được ghi nhận trước khi nghiệm thu.
+
+- **Bàn giao từ Developer sang Tester:** Khi hoàn thành phát triển hoặc sửa lỗi một chức năng, Developer thông báo và bàn giao phiên bản cần kiểm thử, kèm theo mô tả chức năng, các thay đổi liên quan và thông tin cần thiết để Tester thực hiện kiểm tra.
+
+- **Thực thi kiểm thử và lưu trữ kết quả:** Tester thực hiện kiểm thử dựa trên các Test Case được quản lý tập trung trên Qase, tổ chức Test Run và ghi nhận kết quả Pass/Fail cùng minh chứng tương ứng. Các lỗi phát hiện được ghi nhận và theo dõi trên GitHub Issues. Excel được sử dụng hỗ trợ xuất dữ liệu, sao lưu và tổng hợp kết quả khi cần.
+
+- **Xác nhận kết quả kiểm thử:** Tester chịu trách nhiệm đánh giá kết quả kiểm thử, xác nhận các chức năng đáp ứng tiêu chí chấp nhận đã xác định và thông báo các lỗi còn tồn đọng. Kết quả này là cơ sở để nhóm xem xét trạng thái hoàn thành (Done) của các hạng mục công việc.
+
+- **Phối hợp và rà soát tiến độ:** Nhóm sử dụng Trello để theo dõi trạng thái công việc, kết hợp các buổi trao đổi định kỳ để đánh giá tiến độ phát triển, kết quả kiểm thử, tình trạng xử lý lỗi và thống nhất kế hoạch thực hiện tiếp theo.
+
+- **Kiểm soát thay đổi (Change Control):** Các thay đổi về yêu cầu nghiệp vụ, chức năng hoặc cấu trúc dữ liệu có ảnh hưởng đến phạm vi kiểm thử được trao đổi và thống nhất trong nhóm. Project Manager chịu trách nhiệm xem xét, điều phối việc cập nhật kế hoạch và các Test Case liên quan.
+
+- **Báo cáo tổng kết kiểm thử (Test Summary Report – TSR):** Tổng hợp kết quả kiểm thử theo các giai đoạn hoặc đợt kiểm thử chính, bao gồm số lượng Test Case đã thực thi, kết quả Pass/Fail, tình trạng lỗi và các vấn đề còn tồn đọng, làm cơ sở đánh giá mức độ đáp ứng yêu cầu trước khi nghiệm thu sản phẩm."
+
+
+
+(7.1. Ghi nhận và tài liệu hóa test case
+Toàn bộ test case được xây dựng dựa trên đặc tả use case trong SRS và danh mục chức năng
+kiểm thử tại Bảng 1.
+Để đảm bảo tính linh hoạt, tính sở hữu dữ liệu ngoại tuyến và quản lý hiệu quả, nhóm áp dụng
+cơ chế quản lý song hành:
+- Bảng Ma trận Kiểm thử Tổng thể trên Excel (Master Test Matrix): Được khởi tạo ngay từ
+giai đoạn chuẩn bị dự án và lưu trữ chính thức. Đây là nguồn lưu trữ gốc (source of truth) toàn
+diện cho mọi kịch bản kiểm thử.
+- Nền tảng Quản lý Kiểm thử Trực tuyến Qase: Được tổ chức thành các test suite chuyên biệt
+theo từng phân hệ chức năng, phục vụ việc tạo các đợt chạy (test run) định kỳ cho từng sprint)
+thay bằng "### Ghi nhận và tài liệu hóa Test Case
+
+Toàn bộ Test Case được xây dựng dựa trên đặc tả Use Case trong tài liệu SRS và danh mục chức năng kiểm thử tại Bảng 1.
+
+Để đảm bảo tính nhất quán, khả năng truy vết và hiệu quả trong quản lý kiểm thử, nhóm sử dụng **Qase làm nền tảng quản lý Test Case tập trung**, kết hợp Excel làm công cụ hỗ trợ lưu trữ và tổng hợp dữ liệu khi cần thiết.
+
+- **Nền tảng quản lý kiểm thử Qase:** Là nguồn dữ liệu chính (Source of Truth) để xây dựng, tổ chức, cập nhật và quản lý toàn bộ Test Case theo từng chức năng hoặc nhóm chức năng. Các Test Case được định danh, mô tả điều kiện tiên quyết, bước thực hiện, dữ liệu kiểm thử và kết quả mong đợi, đồng thời được liên kết với yêu cầu tương ứng để hỗ trợ truy vết.
+
+- **Bảng tính Excel (công cụ hỗ trợ):** Được sử dụng khi cần xuất danh sách Test Case, sao lưu dữ liệu, tổng hợp kết quả hoặc lập bảng đối chiếu yêu cầu với Test Case phục vụ báo cáo. Excel không đóng vai trò là nguồn dữ liệu gốc và không yêu cầu duy trì đồng bộ liên tục với Qase."
+
+
+

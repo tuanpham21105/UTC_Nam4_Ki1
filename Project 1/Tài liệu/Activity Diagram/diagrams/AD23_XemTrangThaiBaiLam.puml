@@ -1,0 +1,28 @@
+@startuml
+title Xem trạng thái bài làm
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Truy cập trang Bài tập cá nhân / Lớp học;
+
+|Hệ thống|
+:Truy vấn dữ liệu bài tập của học viên;
+:Hiển thị danh sách kèm nhãn trạng thái trực quan;
+:(Chưa làm, Đang làm, Đã nộp, Đang chấm, Đã có điểm);
+
+|Học viên|
+:Lọc và theo dõi trạng thái các bài tập;
+stop
+@enduml

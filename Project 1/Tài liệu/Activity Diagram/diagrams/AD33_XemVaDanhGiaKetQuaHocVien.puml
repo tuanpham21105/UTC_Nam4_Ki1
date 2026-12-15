@@ -1,0 +1,33 @@
+@startuml
+title Xem và đánh giá kết quả học viên
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Giáo viên|
+start
+:Chọn học viên trong lớp cần đánh giá;
+
+|Hệ thống|
+:Hiển thị bảng điểm kỹ năng và lịch sử điểm số;
+
+|Giáo viên|
+:Nhập nhận xét;
+:Nhấn "Lưu đánh giá";
+
+|Hệ thống|
+:Lưu nhận xét vào hồ sơ học viên;
+:Thông báo lưu thành công;
+
+|Giáo viên|
+stop
+@enduml

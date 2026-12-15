@@ -1,0 +1,43 @@
+@startuml
+title Quản lý học viên
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Quản lý|
+start
+:Truy cập "Quản lý học viên";
+
+|Hệ thống|
+:Hiển thị danh sách học viên;
+
+|Quản lý|
+if (Thao tác?) then (Thêm mới)
+  :Nhập thông tin học viên;
+else if (Cập nhật) then (Chỉnh sửa)
+  :Cập nhật thông tin cá nhân;
+else (Khóa / Mở khóa)
+  :Đổi trạng thái kích hoạt tài khoản;
+endif
+:Nhấn "Lưu";
+
+|Hệ thống|
+if (Hợp lệ?) then (Hợp lệ)
+  :Lưu thông tin học viên;
+  :Làm mới danh sách và thông báo thành công;
+else (Trùng mã / Email)
+  :Báo lỗi trùng lặp dữ liệu;
+endif
+
+|Quản lý|
+stop
+@enduml

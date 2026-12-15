@@ -1,0 +1,36 @@
+@startuml
+title Chấm bài đọc
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Hệ thống|
+start
+:Tự động kích hoạt khi học viên nộp bài Đọc;
+:So khớp đáp án của học viên với đáp án chuẩn;
+:Tính điểm tự động và hiển thị trên bảng chấm;
+
+|Hệ thống|
+:Lưu điểm chính thức bài Đọc;
+
+|Giáo viên|
+:Xem kết quả tính điểm tự động;
+' if (Cần điều chỉnh điểm?) then (Có khiếu nại)
+'   :Chỉnh sửa điểm;
+'   |Hệ thống|
+'   :Cập nhật lại điểm bài Đọc;
+' else (Đồng ý)
+' endif
+
+|Giáo viên|
+stop
+@enduml

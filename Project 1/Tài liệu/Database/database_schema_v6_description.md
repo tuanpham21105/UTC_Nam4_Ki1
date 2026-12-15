@@ -145,7 +145,7 @@ Lưu thông tin các câu hỏi thuộc module (Quiz / Short answer)[cite: 3].
 | `id` | `bigint` | PK, Auto Increment | ID câu hỏi[cite: 3] |
 | `module_id` | `bigint` | NOT NULL, FK $\rightarrow$ `modules.id` (CASCADE) | ID module[cite: 3] |
 | `content` | `text` | NOT NULL | Nội dung đề bài câu hỏi (Plain text)[cite: 3] |
-| `correct_answer` | `text` | NOT NULL | Chuỗi JSON lưu đáp án/lựa chọn[cite: 3] |
+| `correct_answer` | `jsonb` | NOT NULL | Chuỗi JSON lưu đáp án/lựa chọn[cite: 3] |
 | `question_type` | `enum question_type` | NOT NULL | Loại: `MULTIPLE_CHOICE`, `SHORT_ANSWER`[cite: 3] |
 | `score` | `decimal(5,2)` | NOT NULL, DEFAULT `1` | Điểm của câu hỏi[cite: 3] |
 | `order_index` | `int` | NOT NULL | Thứ tự trong module[cite: 3] |
@@ -192,7 +192,7 @@ Chứa câu trả lời của học viên cho từng câu hỏi hoặc từng b�
 | `id` | `bigint` | PK, Auto Increment | ID câu trả lời[cite: 3] |
 | `submission_module_id` | `bigint` | NOT NULL, FK $\rightarrow$ `submission_modules.id` (CASCADE) | ID module bài nộp[cite: 3] |
 | `question_id` | `bigint` | FK $\rightarrow$ `questions.id` | ID câu hỏi (NULL nếu là Essay/Speaking)[cite: 3] |
-| `content` | `text` | | Chuỗi JSON (Quiz) hoặc Text bài văn[cite: 3] |
+| `content` | `jsonb` | | Chuỗi JSON (Quiz) hoặc Text bài văn[cite: 3] |
 | `audio_storage_key` | `varchar(255)` | | Key file ghi âm bài nói[cite: 3] |
 | `audio_duration_seconds` | `int` | | Thời lượng ghi âm[cite: 3] |
 | `audio_file_size_bytes` | `bigint` | | Dung lượng file âm thanh[cite: 3] |

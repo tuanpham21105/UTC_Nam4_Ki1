@@ -1,0 +1,47 @@
+@startuml
+title Quản lý bài tập
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Giáo viên|
+start
+:Vào mục "Quản lý bài tập" của lớp;
+
+|Hệ thống|
+:Hiển thị danh sách bài tập;
+
+|Giáo viên|
+:Chọn thao tác;
+
+|Hệ thống|
+if (Thao tác?) then (Chỉnh sửa)
+  |Giáo viên|
+  :Cập nhật nội dung bài tập;
+  |Hệ thống|
+  :Lưu thay đổi bài tập;
+else if (Thao tác?) then (Xóa)
+  |Giáo viên|
+  :Xác nhận xóa bài tập;
+  |Hệ thống|
+  :Xóa bài tập và dữ liệu liên quan;
+else (Xuất kết quả)
+  |Hệ thống|
+  :Xuất tệp báo cáo kết quả nộp bài;
+endif
+
+|Hệ thống|
+:Cập nhật giao diện và thông báo hoàn tất;
+
+|Giáo viên|
+stop
+@enduml

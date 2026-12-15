@@ -1,0 +1,35 @@
+@startuml
+title Đăng nhập
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Người dùng|
+start
+:Nhập thông tin tài khoản và mật khẩu;
+:Nhấn "Đăng nhập";
+
+|Hệ thống|
+:Kiểm tra thông tin đăng nhập;
+if (Thông tin hợp lệ?) then (Đúng)
+  :Khởi tạo phiên làm việc;
+  :Chuyển hướng đến Dashboard theo vai trò;
+  |Người dùng|
+  :Truy cập hệ thống;
+else (Sai thông tin / Bị khóa)
+  |Hệ thống|
+  :Hiển thị thông báo lỗi;
+endif
+
+|Người dùng|
+stop
+@enduml

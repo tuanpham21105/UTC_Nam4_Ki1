@@ -1,0 +1,31 @@
+@startuml
+title Xem kết quả học tập
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Vào mục "Kết quả học tập cá nhân";
+
+|Hệ thống|
+if (Đã có bài được chấm?) then (Có dữ liệu)
+  :Tổng hợp và hiển thị biểu đồ năng lực 4 kỹ năng;
+  :Hiển thị điểm trung bình và nhận xét của giáo viên;
+else (Chưa có dữ liệu)
+  |Hệ thống|
+  :Thông báo chưa đủ dữ liệu thống kê;
+endif
+
+|Học viên|
+stop
+@enduml

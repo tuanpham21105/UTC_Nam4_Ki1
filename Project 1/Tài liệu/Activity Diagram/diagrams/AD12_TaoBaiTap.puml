@@ -1,0 +1,38 @@
+@startuml
+title Tạo bài tập
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Giáo viên|
+start
+:Nhấn "Tạo bài tập mới";
+
+|Hệ thống|
+:Hiển thị biểu mẫu tạo bài tập;
+
+|Giáo viên|
+:Nhập tiêu đề, chọn kỹ năng, thiết lập hạn nộp;
+:Nhập câu hỏi và đáp án / barem điểm;
+:Nhấn "Lưu và Xuất bản";
+
+|Hệ thống|
+if (Thông tin hợp lệ?) then (Hợp lệ)
+  :Lưu bài tập;
+  :Thông báo tạo bài tập thành công;
+else (Thiếu thông tin / Lỗi file)
+  :Báo lỗi và yêu cầu chỉnh sửa;
+endif
+
+|Giáo viên|
+stop
+@enduml

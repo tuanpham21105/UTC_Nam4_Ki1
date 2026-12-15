@@ -1,0 +1,39 @@
+@startuml
+title Xem báo cáo và thống kê học tập
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Quản lý|
+start
+:Truy cập mục "Báo cáo & Thống kê";
+
+|Hệ thống|
+:Hiển thị các chỉ số thống kê và biểu đồ toàn hệ thống;
+
+|Quản lý|
+:Lựa chọn bộ lọc (thời gian, khóa học, lớp học);
+
+|Hệ thống|
+if (Có dữ liệu?) then (Có dữ liệu)
+  :Cập nhật các biểu đồ theo điều kiện lọc;
+  |Quản lý|
+  :Nhấn "Xuất báo cáo";
+  |Hệ thống|
+  :Xuất tệp báo cáo thống kê;
+else (Không có dữ liệu)
+  :Thông báo chưa có dữ liệu trong khoảng thời gian;
+endif
+
+|Quản lý|
+stop
+@enduml

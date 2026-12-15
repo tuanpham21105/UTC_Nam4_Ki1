@@ -1,0 +1,14 @@
+- `questions.correct_answer`
+  - Bảng: `questions`
+  - Kiểu hiện tại: `text`
+  - Nên dùng: `jsonb`
+  - Lý do: lưu cấu trúc khác nhau tùy `question_type`.
+    - MULTIPLE_CHOICE: chứa `options`, mỗi option có `id`, `content`, `is_correct`.
+    - SHORT_ANSWER: chứa `correct_answer`.
+  - Đây là JSON được mô tả rõ ràng trong Note của DBML.
+
+- `answers.content` — khi `question_id IS NOT NULL`
+  - Bảng: `answers`
+  - Kiểu hiện tại: `text`
+  - Nên dùng: `jsonb` nếu cột này chỉ dùng cho câu trả lời Quiz.
+  - Lý do: với MULTIPLE_CHOICE lưu `selected_option_ids`, với SHORT_ANSWER lưu `answer_text`, và sau khi chấm có thêm `is_correct`, `score`.

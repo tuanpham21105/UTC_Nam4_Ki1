@@ -1,0 +1,36 @@
+@startuml
+title Mở bài tập
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Giáo viên|
+start
+:Chọn bài tập cần mở và nhấn "Mở bài tập";
+
+|Hệ thống|
+:Hiển thị thông tin và hạn nộp bài;
+
+|Giáo viên|
+:Xác nhận thời gian mở và hạn nộp;
+
+|Hệ thống|
+if (Hạn nộp hợp lệ?) then (Hợp lệ)
+  :Chuyển trạng thái sang "Đang mở";
+  :Gửi thông báo kích hoạt đến học viên;
+else (Đã quá hạn)
+  :Yêu cầu cập nhật hạn nộp mới;
+endif
+
+|Giáo viên|
+stop
+@enduml

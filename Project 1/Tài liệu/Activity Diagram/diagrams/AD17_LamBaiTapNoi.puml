@@ -1,0 +1,38 @@
+@startuml
+title Làm bài tập nói
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Mở bài tập kỹ năng Nói;
+
+|Hệ thống|
+if (Quyền micro?) then (Được cấp quyền)
+  :Hiển thị đề bài và trình ghi âm;
+  |Học viên|
+  repeat
+    :Thực hiện ghi âm câu trả lời;
+    :Nghe lại bản thu âm;
+  repeat while (Ghi âm lại?) is (Thu lại) not (Hài lòng)
+  :Nhấn "Lưu câu trả lời";
+  |Hệ thống|
+  :Lưu tệp âm thanh vào bài làm;
+  :Thông báo lưu thành công;
+else (Chưa cấp quyền)
+  :Nhắc nhở cấp quyền truy cập micro;
+endif
+
+|Học viên|
+stop
+@enduml

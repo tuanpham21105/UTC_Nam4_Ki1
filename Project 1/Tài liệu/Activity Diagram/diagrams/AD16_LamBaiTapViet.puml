@@ -1,0 +1,37 @@
+@startuml
+title Làm bài tập viết
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Mở bài tập kỹ năng Viết;
+
+|Hệ thống|
+:Hiển thị đề bài, giới hạn từ và khung soạn thảo;
+
+|Học viên|
+:Soạn thảo văn bản hoặc tải tệp bài viết lên;
+:Nhấn "Lưu câu trả lời";
+
+|Hệ thống|
+if (Hợp lệ?) then (Hợp lệ)
+  :Lưu nội dung bài viết vào bài làm;
+  :Thông báo lưu thành công;
+else (Vượt số từ / Sai định dạng)
+  :Báo lỗi và yêu cầu chỉnh sửa;
+endif
+
+|Học viên|
+stop
+@enduml

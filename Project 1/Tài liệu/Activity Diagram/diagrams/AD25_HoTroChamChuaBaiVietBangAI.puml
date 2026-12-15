@@ -1,0 +1,36 @@
+@startuml
+title Hỗ trợ chấm chữa bài viết bằng AI
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Giáo viên|
+start
+:Mở bài viết của học viên;
+:Nhấn "Yêu cầu AI chấm chữa";
+
+|Hệ thống|
+if (Dịch vụ AI?) then (Khả dụng)
+  :Phân tích lỗi ngữ pháp, từ vựng và gợi ý điểm;
+  :Hiển thị đoạn highlight lỗi và điểm đề xuất;
+  |Giáo viên|
+  :Xem xét gợi ý và điều chỉnh điểm;
+  :Xác nhận điểm cuối cùng;
+  |Hệ thống|
+  :Lưu kết quả chấm bài viết;
+else (Gián đoạn / Lỗi)
+  :Thông báo lỗi và chuyển sang chấm thủ công;
+endif
+
+|Giáo viên|
+stop
+@enduml

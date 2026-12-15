@@ -1,0 +1,31 @@
+@startuml
+title Nộp bài tập
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Nhấn "Nộp bài" và xác nhận;
+
+|Hệ thống|
+if (Kết nối mạng?) then (Bình thường)
+  :Đóng gói và lưu dữ liệu bài làm;
+  :Chuyển trạng thái sang "Đã nộp";
+  :Hiển thị thông báo nộp bài thành công;
+else (Mất kết nối)
+  :Thông báo lỗi và cho phép thử gửi lại;
+endif
+
+|Học viên|
+stop
+@enduml

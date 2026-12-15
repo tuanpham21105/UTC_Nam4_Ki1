@@ -1,0 +1,39 @@
+@startuml
+title Xem danh sách lớp học
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Người dùng (Giáo viên / Học viên)|
+start
+:Truy cập mục "Lớp học";
+
+|Hệ thống|
+if (Vai trò người dùng?) then (Giáo viên)
+  :Tải danh sách lớp phụ trách giảng dạy;
+else (Học viên)
+  :Tải danh sách lớp đã ghi danh tham gia;
+endif
+
+if (Có lớp học?) then (Có lớp)
+  :Hiển thị danh sách lớp học;
+  |Người dùng (Giáo viên / Học viên)|
+  :Chọn lớp học cần truy cập;
+  |Hệ thống|
+  :Chuyển đến không gian lớp học;
+else (Chưa có lớp)
+  :Thông báo chưa thuộc lớp nào;
+endif
+
+|Người dùng (Giáo viên / Học viên)|
+stop
+@enduml

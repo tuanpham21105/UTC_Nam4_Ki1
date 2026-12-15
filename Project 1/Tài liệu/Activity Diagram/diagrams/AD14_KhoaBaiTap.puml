@@ -1,0 +1,36 @@
+@startuml
+title Khóa bài tập
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Giáo viên|
+start
+:Chọn bài tập đang mở và nhấn "Khóa bài tập";
+
+|Hệ thống|
+:Hiển thị hộp thoại xác nhận khóa;
+
+|Giáo viên|
+if (Xác nhận khóa?) then (Đồng ý)
+  |Hệ thống|
+  :Cập nhật trạng thái thành "Đã khóa";
+  :Ngừng tiếp nhận bài nộp của học viên;
+  :Thông báo khóa thành công;
+else (Hủy)
+  |Hệ thống|
+  :Giữ nguyên trạng thái bài tập;
+endif
+
+|Giáo viên|
+stop
+@enduml

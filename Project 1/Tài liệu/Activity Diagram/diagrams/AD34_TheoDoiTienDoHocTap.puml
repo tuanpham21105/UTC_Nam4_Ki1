@@ -1,0 +1,28 @@
+@startuml
+title Theo dõi tiến độ học tập
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Giáo viên|
+start
+:Mở trang "Theo dõi tiến độ" của lớp;
+
+|Hệ thống|
+:Tổng hợp dữ liệu làm bài của toàn lớp;
+:Hiển thị tỷ lệ hoàn thành, danh sách nộp muộn / chưa làm;
+
+|Giáo viên|
+:Lọc theo bài tập cụ thể (nếu cần);
+:Xem chi tiết nhóm học viên cần đôn đốc;
+stop
+@enduml

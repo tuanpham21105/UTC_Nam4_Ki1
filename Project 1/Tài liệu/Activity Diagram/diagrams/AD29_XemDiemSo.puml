@@ -1,0 +1,31 @@
+@startuml
+title Xem điểm số
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Người dùng (Giáo viên / Học viên)|
+start
+:Vào mục "Bảng điểm / Điểm số";
+
+|Hệ thống|
+if (Vai trò người dùng?) then (Giáo viên)
+  :Tải bảng điểm của toàn bộ học viên trong lớp;
+else (Học viên)
+  :Tải bảng điểm cá nhân chi tiết 4 kỹ năng;
+endif
+:Hiển thị bảng điểm trực quan;
+
+|Người dùng (Giáo viên / Học viên)|
+:Lọc theo lớp / bài tập và xem chi tiết điểm số;
+stop
+@enduml

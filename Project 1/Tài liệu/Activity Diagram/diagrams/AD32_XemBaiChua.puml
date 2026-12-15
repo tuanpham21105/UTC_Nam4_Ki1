@@ -1,0 +1,28 @@
+@startuml
+title Xem bài chữa
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Mở bài tập đã hoàn thành;
+:Nhấn "Xem bài chữa";
+
+|Hệ thống|
+:Hiển thị bài làm song song đáp án đúng;
+:Hiển thị nhận xét của giáo viên và highlight sửa lỗi;
+
+|Học viên|
+:Xem chi tiết từng nhận xét và đoạn sửa lỗi;
+stop
+@enduml

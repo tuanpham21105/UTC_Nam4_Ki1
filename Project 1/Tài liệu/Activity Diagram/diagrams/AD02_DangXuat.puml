@@ -1,0 +1,28 @@
+@startuml
+title Đăng xuất
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Người dùng|
+start
+:Chọn "Đăng xuất";
+
+|Hệ thống|
+:Hủy phiên làm việc hiện tại;
+:Xóa thông tin xác thực;
+:Chuyển hướng về trang đăng nhập;
+:Thông báo đăng xuất thành công;
+
+|Người dùng|
+stop
+@enduml

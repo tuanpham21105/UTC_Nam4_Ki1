@@ -1,0 +1,32 @@
+@startuml
+title Phân quyền người dùng
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Quản lý|
+start
+:Truy cập "Phân quyền người dùng";
+:Chọn tài khoản và vai trò mới;
+:Nhấn "Lưu quyền";
+
+|Hệ thống|
+if (Hợp lệ?) then (Hợp lệ)
+  :Cập nhật vai trò mới cho tài khoản;
+  :Thông báo phân quyền thành công;
+else (Tự tước quyền quản trị)
+  :Cảnh báo và từ chối thao tác;
+endif
+
+|Quản lý|
+stop
+@enduml

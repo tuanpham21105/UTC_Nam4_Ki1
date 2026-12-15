@@ -1,0 +1,43 @@
+@startuml
+title Quản lý tài khoản người dùng
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Quản lý|
+start
+:Truy cập "Quản lý tài khoản người dùng";
+
+|Hệ thống|
+:Hiển thị danh sách tài khoản;
+
+|Quản lý|
+if (Thao tác?) then (Tạo tài khoản mới)
+  :Nhập thông tin và chọn vai trò;
+else if (Sửa tài khoản) then (Chỉnh sửa)
+  :Cập nhật thông tin tài khoản;
+else (Khóa / Mở khóa)
+  :Thay đổi trạng thái tài khoản;
+endif
+:Xác nhận thao tác;
+
+|Hệ thống|
+if (Dữ liệu hợp lệ?) then (Hợp lệ)
+  :Cập nhật tài khoản vào cơ sở dữ liệu;
+  :Làm mới danh sách và thông báo thành công;
+else (Trùng lặp / Lỗi)
+  :Hiển thị thông báo lỗi;
+endif
+
+|Quản lý|
+stop
+@enduml

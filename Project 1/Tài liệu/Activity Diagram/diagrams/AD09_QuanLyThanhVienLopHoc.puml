@@ -1,0 +1,48 @@
+@startuml
+title Quản lý thành viên lớp học
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Giáo viên / Quản lý|
+start
+:Mở chi tiết lớp học và chọn "Thành viên";
+
+|Hệ thống|
+:Hiển thị danh sách học viên trong lớp;
+
+|Giáo viên / Quản lý|
+:Chọn thao tác;
+
+|Hệ thống|
+if (Thao tác?) then (Thêm học viên)
+  |Giáo viên / Quản lý|
+  :Chọn học viên cần thêm vào lớp;
+  |Hệ thống|
+  if (Đã có trong lớp?) then (Chưa có)
+    :Ghi danh học viên vào lớp;
+  else (Đã có sẵn)
+    :Thông báo học viên đã tham gia;
+  endif
+else (Xóa học viên)
+  |Giáo viên / Quản lý|
+  :Chọn học viên và xác nhận xóa;
+  |Hệ thống|
+  :Xóa học viên khỏi danh sách lớp;
+endif
+
+:Cập nhật danh sách và sĩ số lớp;
+:Thông báo thao tác thành công;
+
+|Giáo viên / Quản lý|
+stop
+@enduml

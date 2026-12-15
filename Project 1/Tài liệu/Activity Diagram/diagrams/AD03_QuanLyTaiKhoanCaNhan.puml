@@ -1,0 +1,41 @@
+@startuml
+title Quản lý tài khoản cá nhân
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Người dùng|
+start
+:Vào mục "Tài khoản cá nhân";
+
+|Hệ thống|
+:Hiển thị thông tin hồ sơ;
+
+|Người dùng|
+if (Thao tác?) then (Cập nhật hồ sơ)
+  :Chỉnh sửa thông tin cá nhân;
+else (Đổi mật khẩu)
+  :Nhập mật khẩu cũ và mật khẩu mới;
+endif
+:Nhấn "Lưu thay đổi";
+
+|Hệ thống|
+if (Dữ liệu hợp lệ?) then (Hợp lệ)
+  :Cập nhật thông tin tài khoản;
+  :Thông báo thành công;
+else (Không hợp lệ)
+  :Hiển thị thông báo lỗi;
+endif
+
+|Người dùng|
+stop
+@enduml

@@ -1,0 +1,37 @@
+@startuml
+title Làm bài tập nghe
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Truy cập bài tập kỹ năng Nghe;
+
+|Hệ thống|
+:Hiển thị trình phát âm thanh và danh sách câu hỏi;
+
+|Học viên|
+:Phát tệp âm thanh và điền/chọn đáp án;
+:Nhấn "Hoàn thành phần Nghe";
+
+|Hệ thống|
+if (Đã trả lời hết câu?) then (Còn câu trống)
+  :Cảnh báo số lượng câu còn trống;
+else (Đầy đủ)
+endif
+:Lưu toàn bộ câu trả lời phần Nghe;
+:Xác nhận hoàn thành;
+
+|Học viên|
+stop
+@enduml

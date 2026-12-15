@@ -1,0 +1,43 @@
+@startuml
+title Quản lý lớp học
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Quản lý|
+start
+:Truy cập "Quản lý lớp học";
+
+|Hệ thống|
+:Hiển thị danh sách lớp học;
+
+|Quản lý|
+if (Thao tác?) then (Tạo lớp mới)
+  :Nhập tên lớp, chọn giáo viên, thời khóa biểu;
+else if (Chỉnh sửa) then (Sửa thông tin)
+  :Cập nhật thông tin lớp học;
+else (Đóng / Mở lớp)
+  :Thay đổi trạng thái lớp;
+endif
+:Nhấn "Lưu";
+
+|Hệ thống|
+if (Hợp lệ?) then (Hợp lệ)
+  :Lưu dữ liệu lớp học;
+  :Cập nhật danh sách và thông báo thành công;
+else (Giáo viên không khả dụng)
+  :Cảnh báo và yêu cầu chọn lại;
+endif
+
+|Quản lý|
+stop
+@enduml

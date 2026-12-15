@@ -1,0 +1,37 @@
+@startuml
+title Chấm bài thủ công
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Giáo viên|
+start
+:Mở bài nộp của học viên;
+
+|Hệ thống|
+:Tải dữ liệu bài làm (bài viết, bản ghi âm, trắc nghiệm);
+
+|Giáo viên|
+:Xem bài làm, nhập điểm và ghi chú nhận xét;
+:Nhấn "Lưu kết quả chấm";
+
+|Hệ thống|
+if (Điểm hợp lệ?) then (Hợp lệ)
+  :Lưu điểm và chuyển trạng thái "Đã chấm";
+  :Thông báo chấm bài thành công;
+else (Vượt thang điểm)
+  :Báo lỗi và yêu cầu nhập lại;
+endif
+
+|Giáo viên|
+stop
+@enduml

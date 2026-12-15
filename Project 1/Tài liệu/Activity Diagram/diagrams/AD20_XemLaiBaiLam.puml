@@ -1,0 +1,30 @@
+@startuml
+title Xem lại bài làm
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Chọn "Xem lại bài làm";
+
+|Hệ thống|
+:Tổng hợp câu hỏi và bài làm của các kỹ năng;
+if (Còn câu hỏi chưa điền?) then (Có câu trống)
+  :Cảnh báo các câu hỏi đang bị bỏ trống;
+else (Đầy đủ)
+endif
+
+|Học viên|
+:Kiểm tra tổng thể danh sách câu trả lời;
+stop
+@enduml

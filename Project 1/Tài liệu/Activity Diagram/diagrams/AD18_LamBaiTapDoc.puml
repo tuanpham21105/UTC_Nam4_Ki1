@@ -1,0 +1,37 @@
+@startuml
+title Làm bài tập đọc
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam SwimlaneTitleBackgroundColor #D3D3D3
+skinparam SwimlaneTitleFontStyle bold
+skinparam SwimlaneBorderColor #000000
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ArrowColor #000000
+skinparam ActivityDiamondBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+
+|Học viên|
+start
+:Truy cập bài tập kỹ năng Đọc;
+
+|Hệ thống|
+:Hiển thị đoạn văn đọc và danh sách câu hỏi;
+
+|Học viên|
+:Đọc bài và chọn đáp án trả lời;
+:Nhấn "Hoàn thành phần Đọc";
+
+|Hệ thống|
+if (Đã trả lời hết câu?) then (Còn câu trống)
+  :Cảnh báo số lượng câu còn trống;
+else (Đầy đủ)
+endif
+:Lưu toàn bộ đáp án phần Đọc;
+:Xác nhận hoàn thành;
+
+|Học viên|
+stop
+@enduml
