@@ -1,0 +1,10 @@
+Tìm hiểu về MLConvNet
+	MLConvNet là gì?
+	Cấp độ 1 và 2 hay cấp độ n ảnh hưởng đến MLConvNet thế nào?
+	Khối ConvEmbedding là gì, hoạt động như nào, làm gì?
+	Khối Residual Attention Block (RAB) là gì, hoạt động như nào, làm gì?
+	Tại sao cùng là MLConvNet nhưng lại sử dụng 2 khối chi tiết bên trong khác nhau?
+	DNN 1 chiều (1D-DNN) là gì?
+	Đầu ra của ConvEmbedding là Vector nhúng của Acce và Gyro, 2 đầu ra này được ghép nối như nào để tạo thành các Vector nhúng chiếu, Vector nhúng chiếu là gì?
+	
+	
