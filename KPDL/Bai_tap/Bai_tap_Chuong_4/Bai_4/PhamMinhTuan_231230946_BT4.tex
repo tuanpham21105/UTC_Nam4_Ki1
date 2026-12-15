@@ -1,0 +1,882 @@
+\documentclass[12pt,a4paper]{article}
+
+% ===================== GÓI LỆNH =====================
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{vietnamese}
+\setmainfont{Liberation Serif}
+\setmonofont{Liberation Mono}[Scale=0.88]
+
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+% ===================== MÀU: CHỈ ĐEN TRẮNG =====================
+% (không dùng gói color / xcolor để đảm bảo toàn bộ tài liệu đen trắng)
+
+% ===================== ĐỊNH DẠNG TIÊU ĐỀ =====================
+\titleformat{\section}{\normalfont\Large\bfseries}{Câu \thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.6em}{1em}
+
+% ===================== ĐẦU/CHÂN TRANG =====================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Bài tập Chương 4 -- Khai phá dữ liệu}
+\fancyhead[R]{Phạm Minh Tuấn -- 231230946}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ===================== LISTINGS (ĐEN TRẮNG) =====================
+\lstset{
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.4pt,
+  numbers=left,
+  numberstyle=\tiny,
+  numbersep=6pt,
+  xleftmargin=1.5em,
+  showstringspaces=false,
+  tabsize=4,
+  literate=
+    {à}{{\`a}}1 {è}{{\`e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {ạ}{{a}}1 {ả}{{a}}1 {ã}{{a}}1 {â}{{\^a}}1 {ă}{{a}}1
+    {ê}{{\^e}}1 {ô}{{\^o}}1 {ơ}{{o}}1 {ư}{{u}}1 {đ}{{d}}1
+}
+
+% ===================== MÔI TRƯỜNG VÍ DỤ / NHẬN XÉT =====================
+\newtheorem{remark}{Nhận xét}
+\newenvironment{loigiai}{\par\noindent\textbf{Lời giải.}\ }{\par}
+
+\setlist[itemize]{topsep=2pt, itemsep=2pt}
+\setlist[enumerate]{topsep=2pt, itemsep=2pt}
+
+\renewcommand{\arraystretch}{1.25}
+
+\title{\textbf{Bài tập Chương 4 -- Khai phá Dữ liệu}}
+\author{Phạm Minh Tuấn \\ MSSV: 231230946}
+\date{}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{fancy}
+\tableofcontents
+\newpage
+
+\section{Xác định X có phổ biến không từ tập mục đóng phổ biến}
+
+\paragraph{Ý tưởng.} Với mọi tập mục $X$, tồn tại một \emph{bao đóng} $\mathrm{closure}(X)$ là tập mục đóng nhỏ nhất chứa $X$ và thỏa $\sup(\mathrm{closure}(X)) = \sup(X)$. Mọi tập mục đóng $c \supseteq X$ đều có $\sup(c) \le \sup(X)$.
+
+\paragraph{Thuật toán.}
+
+\begin{algorithm}[H]
+\caption{Kiểm tra $X$ phổ biến từ tập đóng phổ biến $C$}
+\begin{algorithmic}[1]
+\Require $C$ (các tập đóng phổ biến cùng \texttt{count}), $X$
+\Ensure $X$ có phổ biến hay không; nếu có, \texttt{count}$(X)$
+\State $best \gets -1$
+\For{mỗi $c \in C$}
+    \If{$X \subseteq c$}
+        \State $best \gets \max(best, \texttt{count}(c))$
+    \EndIf
+\EndFor
+\If{$best = -1$}
+    \State \Return ``$X$ KHÔNG phổ biến''
+\Else
+    \State \Return ``$X$ phổ biến, $\texttt{count}(X) = best$, $\sup(X) = best / |D|$''
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Chứng minh tính đúng.}
+\begin{itemize}
+  \item Nếu $X$ phổ biến thì $\mathrm{closure}(X)$ có cùng support nên cũng phổ biến và đóng, tức $\mathrm{closure}(X) \in C$. Do đó tồn tại $c \in C$ với $c \supseteq X$. Mọi $c$ như vậy có $\mathrm{count}(c) \le \mathrm{count}(X)$, còn $\mathrm{closure}(X)$ đạt đúng $\mathrm{count}(X)$. Vì vậy
+  \[
+    \mathrm{count}(X) = \max\{\, \mathrm{count}(c) : c \in C,\ c \supseteq X \,\}.
+  \]
+  \item Nếu $X$ không phổ biến thì mọi tập cha của $X$ cũng không phổ biến (tính chất Apriori), nên không có $c \in C$ nào chứa $X$, và $best$ giữ nguyên $-1$.
+  \item Ngược lại, nếu có $c \in C$ chứa $X$ thì $\mathrm{count}(X) \ge \mathrm{count}(c) \ge \mathrm{min\_sup\_count}$, nên $X$ phổ biến.
+\end{itemize}
+
+\paragraph{Cải tiến tốc độ.} Dựng chỉ mục ngược \emph{item $\to$ danh sách tập đóng chứa item đó}, rồi giao các danh sách của các item trong $X$ thay vì duyệt toàn bộ $C$.
+
+\newpage
+\section{Tập sinh (generator)}
+
+\subsection{Chỉ dùng $G$ và count của chúng có xác định được không?}
+
+\textbf{Chỉ dùng $G$ thì không đủ.} Với $A$ bất kỳ:
+\begin{itemize}
+  \item Nếu $A$ phổ biến, tồn tại một tập sinh $g \subseteq A$ với $\sup(g) = \sup(A)$ (lấy tập con nhỏ nhất của $A$ có cùng support). Vì vậy
+  \[
+    \mathrm{count}(A) = \min\{\, \mathrm{count}(g) : g \in G,\ g \subseteq A \,\}.
+  \]
+  \item Nhưng $A \supseteq g$ với $g \in G$ \textbf{chưa} suy ra $A$ phổ biến, vì $\sup(A)$ có thể nhỏ hơn $\mathrm{min\_sup}$. Do đó $G$ không cho biết $A$ có phổ biến hay không.
+\end{itemize}
+
+\textbf{Thông tin cần bổ sung:} tập các \emph{tập mục phổ biến cực đại} $M$ (hoặc tập các tập đóng phổ biến $C$). Khi đó:
+
+\begin{algorithm}[H]
+\caption{Tra cứu count$(A)$ dùng $G$ và $M$}
+\begin{algorithmic}[1]
+\Require $G$ (kèm count), $M$, $A$
+\If{$A \not\subseteq m$ với mọi $m \in M$}
+    \State \Return ``$A$ không phổ biến''
+\Else
+    \State $A$ phổ biến
+    \State $\mathrm{count}(A) \gets \min\{\, \mathrm{count}(g) : g \in G,\ g \subseteq A \,\}$
+    \State \Return $\mathrm{count}(A)$
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\begin{itemize}
+  \item Bước kiểm tra đúng vì $A$ phổ biến $\iff$ $A$ là tập con của một tập phổ biến cực đại.
+  \item Bước tính count đúng vì mọi $g \subseteq A$ có $\mathrm{count}(g) \ge \mathrm{count}(A)$ và có ít nhất một $g$ đạt dấu bằng.
+\end{itemize}
+
+\subsection{Quan hệ giữa tập đóng và tập sinh}
+
+Các tập mục có cùng tập giao dịch chứa chúng (cùng support) hợp thành một \textbf{lớp tương đương}.
+\begin{itemize}
+  \item \textbf{Tập đóng} là phần tử \emph{lớn nhất} (duy nhất) của lớp, tức bao đóng chung.
+  \item \textbf{Tập sinh} là các phần tử \emph{tối thiểu} của lớp. Một lớp có thể có nhiều tập sinh.
+  \item Mọi tập mục nằm giữa một tập sinh và tập đóng của lớp đều có cùng support (lớp là một khoảng lồi).
+  \item Với mỗi tập sinh $g$: $\mathrm{closure}(g)$ là tập đóng của lớp, và $\sup(g) = \sup(\mathrm{closure}(g))$.
+  \item Một tập mục có thể vừa là tập sinh vừa là tập đóng (lớp chỉ có một phần tử).
+\end{itemize}
+
+T��p đóng cho phép biết \emph{``lớp nào phổ biến''} và nó chứa gì, còn tập sinh cho phép tra support của mọi tập mục trong lớp. Hai tập này bổ trợ cho nhau.
+
+\newpage
+\section{Tính chất của tập con và độ hỗ trợ}
+
+\begin{loigiai}
+\textbf{a)} Gọi $l$ phổ biến và $\emptyset \ne s \subseteq l$. Mọi giao dịch chứa $l$ đều chứa $s$, nên
+\[
+  \mathrm{count}(s) \ge \mathrm{count}(l) \ge \mathrm{min\_sup\_count}.
+\]
+Vậy $s$ phổ biến. $\blacksquare$
+\end{loigiai}
+
+\begin{loigiai}
+\textbf{b)} Gọi $s' \subseteq s$. Tập giao dịch chứa $s$ là tập con của tập giao dịch chứa $s'$ (chứa $s$ thì chứa $s'$). Do đó $\mathrm{count}(s') \ge \mathrm{count}(s)$ và $\sup(s') \ge \sup(s)$. $\blacksquare$
+\end{loigiai}
+
+\begin{loigiai}
+\textbf{c)} Ta có
+\[
+  \mathrm{conf}(s \Rightarrow l-s) = \frac{\sup(l)}{\sup(s)}, \qquad
+  \mathrm{conf}(s' \Rightarrow l-s') = \frac{\sup(l)}{\sup(s')}.
+\]
+Vì $s' \subseteq s$ nên theo câu (b), $\sup(s') \ge \sup(s)$, suy ra
+\[
+  \mathrm{conf}(s' \Rightarrow l-s') = \frac{\sup(l)}{\sup(s')} \le \frac{\sup(l)}{\sup(s)} = \mathrm{conf}(s \Rightarrow l-s). \qquad \blacksquare
+\]
+\end{loigiai}
+
+\begin{loigiai}
+\textbf{d)} Phản chứng. Giả sử itemset $I$ phổ biến trong $D$ nhưng không phổ biến trong mọi phân hoạch $D_1,\dots,D_n$, tức
+\[
+  \mathrm{count}_i(I) < \mathrm{min\_sup} \cdot |D_i| \quad \text{với mọi } i.
+\]
+Cộng lại:
+\[
+  \mathrm{count}(I) = \sum_i \mathrm{count}_i(I) < \mathrm{min\_sup} \cdot \sum_i |D_i| = \mathrm{min\_sup} \cdot |D|.
+\]
+Điều này mâu thuẫn với việc $I$ phổ biến trong $D$. Vậy $I$ phải phổ biến ở ít nhất một phân hoạch. $\blacksquare$
+\end{loigiai}
+
+\newpage
+\section{Cắt tỉa trong Apriori}
+
+Ứng viên $c$ có độ dài $k$ được sinh bằng cách nối hai tập $l_1, l_2 \in L_{k-1}$ chung $(k-2)$ item đầu (đã sắp thứ tự từ điển). $c$ có tổng cộng $k$ tập con độ dài $(k-1)$. Hai trong số đó chính là $l_1$ và $l_2$, vốn đã thuộc $L_{k-1}$.
+
+$\Rightarrow$ Chỉ cần kiểm tra $k-2$ tập con còn lại. Đó là các tập thu được bằng cách bỏ đi \emph{một trong $k-2$ item đầu} của $c$.
+
+\paragraph{Phiên bản cải tiến.}
+
+\begin{algorithm}[H]
+\caption{\texttt{has\_infrequent\_subset}$(c, L_{k-1})$ -- bản cải tiến}
+\begin{algorithmic}[1]
+\Require $c = (c_1, c_2, \dots, c_k)$, $L_{k-1}$
+\For{$m = 1$ \textbf{to} $k-2$} \Comment{bỏ lần lượt item thứ $m$ (không bỏ $c_{k-1}, c_k$)}
+    \State $s \gets c \setminus \{c_m\}$
+    \If{$s \notin L_{k-1}$}
+        \State \Return \textsc{True}
+    \EndIf
+\EndFor
+\State \Return \textsc{False}
+\end{algorithmic}
+\end{algorithm}
+
+Bản gốc trong Hình 4.4 (giáo trình) kiểm tra cả $k$ tập con. Bản này tiết kiệm 2 lần tra cứu trên mỗi ứng viên, và mỗi lần tra cứu là một thao tác băm hoặc tìm trên cây băm.
+
+\newpage
+\section{Sinh luật kết hợp hiệu quả hơn}
+
+\paragraph{Phương pháp ở Mục 4.2.2.} Với mỗi tập phổ biến $l$, sinh \emph{mọi} tập con khác rỗng $s$ ($2^{|l|} - 2$ tập), tính $\sup(l)/\sup(s)$ và so với $\mathrm{min\_conf}$. Cách này tính cả những luật chắc chắn không đạt.
+
+\paragraph{Phương pháp đề xuất (theo kiểu Apriori, duyệt theo vế phải).} Dùng tính chất 3(c): \emph{độ tin cậy giảm đơn điệu khi vế trái thu nhỏ}, tức vế phải mở rộng. Nếu luật $s \Rightarrow (l-s)$ không đạt $\mathrm{min\_conf}$ thì mọi luật $s' \Rightarrow (l-s')$ với $s' \subset s$ (vế phải lớn hơn) cũng không đạt.
+
+\begin{algorithm}[H]
+\caption{Sinh luật kết hợp mạnh từ tập phổ biến $l$}
+\begin{algorithmic}[1]
+\For{mỗi tập phổ biến $l$, $|l| \ge 2$}
+    \State $H_1 \gets \{\, \{i\} : i \in l \,\}$ \Comment{các vế phải 1 phần tử}
+    \State $H_1 \gets \{\, h \in H_1 : \mathrm{conf}((l-h)\Rightarrow h) \ge \mathrm{min\_conf} \,\}$; xuất các luật đó
+    \State $m \gets 1$
+    \While{$H_m \ne \emptyset$ \textbf{và} $|l| > m+1$}
+        \State $H_{m+1} \gets \mathrm{apriori\_gen}(H_m)$ \Comment{nối các vế phải cùng $m-1$ item đầu}
+        \For{mỗi $h \in H_{m+1}$}
+            \If{$\mathrm{conf}((l-h)\Rightarrow h) \ge \mathrm{min\_conf}$}
+                \State xuất luật
+            \Else
+                \State loại $h$ khỏi $H_{m+1}$ \Comment{cắt tỉa theo tính chất 3(c)}
+            \EndIf
+        \EndFor
+        \State $m \gets m+1$
+    \EndWhile
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Vì sao hiệu quả hơn.}
+\begin{enumerate}
+  \item \textbf{Cắt tỉa:} loại cả một nhánh các vế phải mở rộng ngay khi một vế phải không đạt, nên không phải đánh giá $2^{|l|} - 2$ luật.
+  \item \textbf{Không quét lại CSDL:} theo tính chất 3(b), mọi tập con của $l$ phổ biến và support đã lưu sẵn trong quá trình khai phá tập phổ biến (bảng băm), nên mỗi $\mathrm{conf}$ chỉ là một phép chia.
+  \item Với các tập phổ biến dài ($|l|$ lớn), số luật cần đánh giá giảm theo cấp số mũ so với cách vét cạn.
+\end{enumerate}
+
+\newpage
+\section{Năm giao dịch, min\_sup = 60\%, min\_conf = 80\%}
+
+$\mathrm{min\_sup\_count} = 0.6 \times 5 = 3$. Giao dịch T500 $\{C,O,O,K,I,E\}$ có ``O'' lặp nên xét như tập $\{C,O,K,I,E\}$.
+
+\subsection{Apriori và FP-growth}
+
+\paragraph{Apriori.}
+
+Quét lần 1, đếm $C_1$ (11 mục): M=3, O=3, N=2, K=5, E=4, Y=3, D=1, A=1, U=1, C=2, I=1.
+
+$\Rightarrow L_1 = \{M{:}3,\ O{:}3,\ K{:}5,\ E{:}4,\ Y{:}3\}$
+
+Quét lần 2, $C_2$ gồm $\binom{5}{2} = 10$ cặp:
+
+\begin{center}
+\begin{tabular}{l*{10}{c}}
+\toprule
+Cặp & MO & MK & ME & MY & OK & OE & OY & KE & KY & EY \\
+\midrule
+count & 1 & 3 & 2 & 2 & 3 & 3 & 2 & 4 & 3 & 2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+$\Rightarrow L_2 = \{MK{:}3,\ OK{:}3,\ OE{:}3,\ KE{:}4,\ KY{:}3\}$
+
+Nối $L_2$ (thứ tự $E<K<M<O<Y$) cho 4 ứng viên: $EKO$, $KMO$, $KMY$, $KOY$. $KMO$, $KMY$ và $KOY$ bị cắt tỉa vì chứa $MO$, $MY$ và $OY$ không phổ biến. Quét lần 3 cho $EKO = 3$.
+
+$\Rightarrow L_3 = \{EKO{:}3\}$. Không nối được thêm nên dừng.
+
+\paragraph{FP-growth.}
+
+Quét lần 1 cho $L_1$ sắp giảm dần theo count: $K{:}5,\ E{:}4,\ M{:}3,\ O{:}3,\ Y{:}3$. Quét lần 2 xây cây với các giao dịch đã sắp thứ tự:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+TID & Mục đã lọc và sắp xếp \\
+\midrule
+T100 & K E M O Y \\
+T200 & K E O Y \\
+T300 & K E M \\
+T400 & K M Y \\
+T500 & K E O \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{verbatim}
+root
+ |- K:5
+     |- E:4
+     |    |- M:2 - O:1 - Y:1
+     |    |- O:2 - Y:1
+     |- M:1 - Y:1
+\end{verbatim}
+
+\begin{center}
+\begin{tabular}{lp{4.3cm}p{2.6cm}p{4.3cm}}
+\toprule
+Mục & Cơ sở mẫu điều kiện & FP-tree điều kiện & Mẫu phổ biến sinh ra \\
+\midrule
+Y & \{KEMO:1\}, \{KEO:1\}, \{KM:1\} & $\langle K{:}3 \rangle$ & Y:3, KY:3 \\
+O & \{KEM:1\}, \{KE:2\} & $\langle K{:}3, E{:}3 \rangle$ & O:3, KO:3, EO:3, KEO:3 \\
+M & \{KE:2\}, \{K:1\} & $\langle K{:}3 \rangle$ & M:3, KM:3 \\
+E & \{K:4\} & $\langle K{:}4 \rangle$ & E:4, KE:4 \\
+K & -- & -- & K:5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Kết quả của cả hai (11 tập phổ biến):}
+\[
+\{M{:}3,\ O{:}3,\ K{:}5,\ E{:}4,\ Y{:}3,\ MK{:}3,\ OK{:}3,\ OE{:}3,\ KE{:}4,\ KY{:}3,\ OKE{:}3\}
+\]
+
+Kết quả này đã được kiểm chứng bằng code ở Câu 7.
+
+\paragraph{So sánh hiệu quả.}
+
+\begin{center}
+\begin{tabular}{lp{5.5cm}p{5.5cm}}
+\toprule
+Tiêu chí & Apriori & FP-growth \\
+\midrule
+Số lần quét CSDL & 3 (một lần mỗi mức) & 2 \\
+Ứng viên phải đếm & $11+10+1=22$ (đã cắt tỉa 3 ứng viên bậc 3) & 0 (không sinh ứng viên) \\
+Cấu trúc & Sinh và kiểm thử ứng viên & Nén CSDL thành FP-tree, chia để trị theo mẫu điều kiện \\
+Khả năng mở rộng & Bùng nổ ứng viên khi min\_sup thấp, mẫu dài & Tốt hơn nhờ chia sẻ tiền tố, nhưng cây lớn nếu dữ liệu thưa \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+FP-growth hiệu quả hơn rõ rệt, nhất là khi dữ liệu lớn và mẫu dài. Với 5 giao dịch nhỏ như bài này, chênh lệch chưa đáng kể.
+
+\subsection{Các luật mạnh dạng \texttt{buys(X,item1)} $\wedge$ \texttt{buys(X,item2)} $\Rightarrow$ \texttt{buys(X,item3)}}
+
+Chỉ tập phổ biến 3 phần tử $\{E,K,O\}$ (count = 3) cho luật có vế trái 2 mục và vế phải 1 mục:
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Luật & $s$ & $c$ & Mạnh? \\
+\midrule
+$K \wedge O \Rightarrow E$ & $3/5=60\%$ & $3/3=\mathbf{100\%}$ & \checkmark \\
+$E \wedge O \Rightarrow K$ & $3/5=60\%$ & $3/3=\mathbf{100\%}$ & \checkmark \\
+$E \wedge K \Rightarrow O$ & $3/5=60\%$ & $3/4=75\%$ & $\times$ ($<80\%$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Hai luật mạnh:}
+\begin{itemize}
+  \item $\texttt{buys}(X,K) \wedge \texttt{buys}(X,O) \Rightarrow \texttt{buys}(X,E)\ [60\%, 100\%]$
+  \item $\texttt{buys}(X,E) \wedge \texttt{buys}(X,O) \Rightarrow \texttt{buys}(X,K)\ [60\%, 100\%]$
+\end{itemize}
+
+\newpage
+\section{(Lập trình) Apriori, FP-growth, Eclat}
+
+\subsection{Mã nguồn (Python, \texttt{fim.py})}
+
+\begin{lstlisting}[language=Python]
+"""Apriori, FP-growth, Eclat - cai dat thuan Python.
+Moi ham nhan: transactions (list cac iterable item), min_count (nguong dem toi thieu)
+Tra ve: dict {frozenset(itemset): support_count}
+"""
+from collections import defaultdict
+
+
+# ---------------------------------------------------------------- Apriori
+def apriori(transactions, min_count):
+    T = [frozenset(t) for t in transactions]
+    cnt = defaultdict(int)
+    for t in T:
+        for i in t:
+            cnt[(i,)] += 1
+    L = {s: c for s, c in cnt.items() if c >= min_count}
+    result = dict(L)
+    prev = sorted(L)
+    while prev:
+        prev_set, cands = set(prev), []
+        for i in range(len(prev)):                       # buoc noi (join)
+            for j in range(i + 1, len(prev)):
+                a, b = prev[i], prev[j]
+                if a[:-1] != b[:-1]:
+                    break
+                c = a + (b[-1],)
+                # cat tia: chi kiem tra k-2 tap con con lai (xem Cau 4)
+                if all(c[:m] + c[m + 1:] in prev_set for m in range(len(c) - 2)):
+                    cands.append(c)
+        counts = defaultdict(int)
+        for t in T:                                      # quet CSDL dem ung vien
+            for c in cands:
+                if t.issuperset(c):
+                    counts[c] += 1
+        L = {c: n for c, n in counts.items() if n >= min_count}
+        result.update(L)
+        prev = sorted(L)
+    return {frozenset(k): v for k, v in result.items()}
+
+
+# ---------------------------------------------------------------- FP-growth
+class _Node:
+    __slots__ = ("item", "count", "parent", "children", "link")
+    def __init__(self, item, parent):
+        self.item, self.count, self.parent = item, 0, parent
+        self.children, self.link = {}, None
+
+
+def fpgrowth(transactions, min_count):
+    freq = defaultdict(int)
+    for t in transactions:
+        for i in set(t):
+            freq[i] += 1
+    freq = {i: c for i, c in freq.items() if c >= min_count}
+    result = {}
+    _mine([(list(t), 1) for t in transactions], freq, min_count, (), result)
+    return result
+
+
+def _mine(paths, freq, min_count, suffix, result):
+    order = {i: r for r, (i, _) in enumerate(sorted(freq.items(), key=lambda x: (-x[1], x[0])))}
+    root, header = _Node(None, None), {}
+    for items, w in paths:                               # xay FP-tree
+        node = root
+        for i in sorted((i for i in set(items) if i in order), key=order.get):
+            ch = node.children.get(i)
+            if ch is None:
+                ch = _Node(i, node)
+                node.children[i] = ch
+                ch.link, header[i] = header.get(i), ch
+            ch.count += w
+            node = ch
+    for item in sorted(freq, key=lambda i: -order[i]):   # tu muc it pho bien nhat
+        new_suffix = suffix + (item,)
+        result[frozenset(new_suffix)] = freq[item]
+        cond, cfreq, n = [], defaultdict(int), header[item]
+        while n:                                         # co so mau dieu kien
+            p, q = [], n.parent
+            while q.parent is not None:
+                p.append(q.item)
+                q = q.parent
+            if p:
+                cond.append((p, n.count))
+                for i in p:
+                    cfreq[i] += n.count
+            n = n.link
+        cfreq = {i: c for i, c in cfreq.items() if c >= min_count}
+        if cfreq:
+            _mine(cond, cfreq, min_count, new_suffix, result)
+
+
+# ---------------------------------------------------------------- Eclat
+def eclat(transactions, min_count):
+    tid = defaultdict(set)
+    for k, t in enumerate(transactions):
+        for i in set(t):
+            tid[i].add(k)
+    items = sorted(((i, s) for i, s in tid.items() if len(s) >= min_count),
+                   key=lambda x: len(x[1]))
+    result = {}
+
+    def rec(prefix, cands):
+        for idx, (i, s) in enumerate(cands):
+            new = prefix + (i,)
+            result[frozenset(new)] = len(s)
+            ext = []
+            for j, s2 in cands[idx + 1:]:
+                inter = s & s2                           # giao tidset
+                if len(inter) >= min_count:
+                    ext.append((j, inter))
+            if ext:
+                rec(new, ext)
+
+    rec((), items)
+    return result
+\end{lstlisting}
+
+Đã kiểm thử trên dữ liệu Câu 6. Cả ba thuật toán cùng trả về đúng 11 tập phổ biến, khớp với kết quả tính tay.
+
+\subsection{Kịch bản thực nghiệm (\texttt{bench.py})}
+
+\begin{lstlisting}[language=Python]
+import random, time, tracemalloc
+from fim import apriori, fpgrowth, eclat
+
+def gen(n_trans, n_items, avg_len, skew=1.0, seed=1):
+    """Sinh du lieu: skew>1 -> phan bo lech (day o vai muc), skew=1 -> deu."""
+    rnd = random.Random(seed)
+    w = [1.0 / (r + 1) ** (skew - 1) if skew > 1 else 1.0 for r in range(n_items)]
+    data = []
+    for _ in range(n_trans):
+        k = max(1, int(rnd.gauss(avg_len, avg_len * 0.2)))
+        data.append(set(rnd.choices(range(n_items), weights=w, k=k)))
+    return data
+
+def run(name, f, data, mc):
+    tracemalloc.start(); t0 = time.perf_counter()
+    res = f(data, mc)
+    dt = time.perf_counter() - t0; mem = tracemalloc.get_traced_memory()[1] / 1e6
+    tracemalloc.stop()
+    return res, dt, mem
+
+if __name__ == "__main__":
+    for (n, m, l, sk, sup) in [(5000, 200, 8, 1.0, 0.01), (5000, 200, 8, 2.0, 0.05),
+                               (2000, 40, 15, 1.0, 0.2)]:
+        data = gen(n, m, l, sk); mc = int(sup * n)
+        print(f"\n|D|={n} items={m} avg_len={l} skew={sk} min_sup={sup}")
+        out = {}
+        for name, f in [("Apriori", apriori), ("FP-growth", fpgrowth), ("Eclat", eclat)]:
+            res, dt, mem = run(name, f, data, mc); out[name] = res
+            print(f"  {name:10s} {dt:7.2f}s {mem:7.1f}MB  #freq={len(res)}")
+        assert out["Apriori"] == out["FP-growth"] == out["Eclat"]
+\end{lstlisting}
+
+Kết quả chạy thử trên \textbf{dữ liệu ngẫu nhiên tổng hợp} (Python thuần, một lần chạy, chỉ mang tính minh hoạ):
+
+\begin{center}
+\begin{tabular}{p{6.2cm}cccc}
+\toprule
+Dữ liệu & min\_sup & Apriori & FP-growth & Eclat \\
+\midrule
+5000 giao dịch, 200 mục, độ dài TB 8, phân bố đều & 1\% & 87.95 s & 0.32 s & 0.10 s \\
+5000 giao dịch, 200 mục, độ dài TB 8, phân bố lệch (skew=2) & 5\% & 1.56 s & 0.10 s & 0.02 s \\
+2000 giao dịch, 40 mục, độ dài TB 15, phân bố đều & 20\% & 1.51 s & 0.19 s & 0.02 s \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{remark}
+Dữ liệu ngẫu nhiên này gần như không có cặp phổ biến (chỉ các mục đơn đạt ngưỡng), nên chưa phản ánh trường hợp mẫu dài và dày. Để báo cáo đầy đủ, hãy chạy lại trên bộ dữ liệu chuẩn (chess, mushroom, connect -- dày; retail, T10I4D100K -- thưa) và thêm các giá trị min\_sup khác nhau. Các nhận định bên dưới là lý thuyết và kinh nghiệm, \textbf{chưa} được kiểm chứng đầy đủ bằng số liệu ở trên.
+\end{remark}
+
+\subsection{Phân tích: khi nào thuật toán nào tốt hơn}
+
+\begin{center}
+\begin{tabular}{p{3.6cm}p{3.6cm}p{6.5cm}}
+\toprule
+T�nh huống & Thuật toán thường tốt & Nguyên nhân \\
+\midrule
+Dữ liệu thưa, min\_sup cao, mẫu ngắn & Apriori vẫn chấp nhận được, nhưng FP-growth và Eclat nhanh hơn & Ít ứng viên nên Apriori ít bị bùng nổ. Quét nhiều lần vẫn tốn kém khi $D$ lớn. \\
+min\_sup thấp & FP-growth, Eclat & Apriori sinh ra số lượng ứng viên cực lớn (2-itemset khoảng $\binom{|L_1|}{2}$) và phải quét $D$ nhiều lần. FP-growth không sinh ứng viên. \\
+Dữ liệu dày (density cao), mẫu dài & FP-growth, Eclat & Cây FP nén tốt nhờ chia sẻ tiền tố. Apriori phải duyệt đến mức $k$ lớn, mỗi mức quét $D$ một lần. \\
+Dữ liệu rất thưa, ít trùng tiền tố & Eclat, hoặc Apriori & FP-tree gần như không nén được, tốn bộ nhớ vì mỗi giao dịch thành một nhánh riêng. \\
+Dữ liệu dày nhưng tidset dài & FP-growth tốt hơn Eclat & Giao tidset trên danh sách giao dịch dài tốn thời gian và bộ nhớ. Có thể dùng diffset hoặc bitmap để cải thiện. \\
+$|D|$ rất lớn, không vừa RAM & Apriori (quét tuần tự), hoặc FP-growth phân hoạch & FP-tree và tidset cần giữ trong bộ nhớ. \\
+Số mục phân biệt lớn & FP-growth & Apriori phải quản lý nhiều ứng viên hơn. Eclat cần nhiều tidset. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Kết luận chung.} Apriori đơn giản nhưng chậm khi ứng viên bùng nổ. FP-growth ổn định nhất trên dữ liệu có nhiều tiền tố chung. Eclat rất nhanh khi tidset ngắn hoặc dữ liệu dày vừa phải. Nút thắt của mỗi thuật toán lần lượt là: số lần quét + ứng viên (Apriori), kích thước cây + đệ quy (FP-growth), kích thước tidset (Eclat).
+
+\newpage
+\section{Bốn giao dịch, min\_sup = 60\%, min\_conf = 80\%}
+
+$\mathrm{min\_sup\_count} = 0.6 \times 4 = 2.4 \to 3$ giao dịch. Mỗi giao dịch (TID) được coi là một giỏ hàng.
+\begin{remark}
+Nếu coi mỗi khách hàng là một giỏ gộp từ các TID của khách đó thì kết quả khác, nhưng ý của đề gốc là theo giao dịch.
+\end{remark}
+
+\subsection{Mức loại mặt hàng (\texttt{item\_category})}
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+TID & Các loại mặt hàng \\
+\midrule
+T100 & Crab, Milk, Cheese, Bread \\
+T200 & Cheese, Milk, Apple, Pie, Bread \\
+T300 & Apple, Milk, Bread, Pie \\
+T400 & Bread, Milk, Cheese \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item 1-itemset: Milk:4, Bread:4, Cheese:3 phổ biến. Apple:2, Pie:2, Crab:1 không phổ biến.
+  \item 2-itemset: \{Milk,Bread\}:4, \{Milk,Cheese\}:3, \{Bread,Cheese\}:3, cả ba phổ biến.
+  \item 3-itemset: $\{\text{Milk, Bread, Cheese}\}$: 3 (75\%) phổ biến.
+\end{itemize}
+
+$k$ lớn nhất $= 3$, tập phổ biến là $\{\text{Milk, Bread, Cheese}\}$.
+
+Các luật dạng $\mathrm{item1} \wedge \mathrm{item2} \Rightarrow \mathrm{item3}$ từ tập này:
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Luật & $s$ & $c$ & Mạnh? \\
+\midrule
+Milk $\wedge$ Cheese $\Rightarrow$ Bread & 75\% & $3/3=100\%$ & \checkmark \\
+Bread $\wedge$ Cheese $\Rightarrow$ Milk & 75\% & $3/3=100\%$ & \checkmark \\
+Milk $\wedge$ Bread $\Rightarrow$ Cheese & 75\% & $3/4=75\%$ & $\times$ ($<80\%$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Mức nhãn hiệu -- loại mặt hàng (\texttt{brand-item\_category})}
+
+Số lần xuất hiện: Wonder-Bread = 3 (T200, T300, T400), Sunset-Milk = 2, Dairyland-Cheese = 2, Dairyland-Milk = 2, Tasty-Pie = 2, còn lại = 1.
+
+Chỉ \textbf{Wonder-Bread} ($3/4=75\%$) đạt ngưỡng. Không có cặp nào đạt ngưỡng.
+
+$k$ lớn nhất $=1$, tập phổ biến là $\{\text{Wonder-Bread}\}$.
+
+Khi đi xuống mức chi tiết hơn, support bị chia nhỏ nên ngưỡng 60\% không còn thoả. Đó là lý do cần ngưỡng min\_sup giảm dần theo mức trong khai phá đa mức.
+
+\newpage
+\section{Khai phá luật kết hợp toàn cục trên CSDL phân tán (4 địa điểm)}
+
+\paragraph{Ý tưởng.} Theo tính chất 3(d), một tập mục phổ biến toàn cục phải phổ biến cục bộ ở ít nhất một địa điểm (với cùng ngưỡng tương đối $\mathrm{min\_sup}$). Cách này giống thuật toán phân hoạch / FDM (Fast Distributed Mining). Chỉ truyền \emph{tập mục và số đếm}, không truyền dữ liệu giao dịch.
+
+\begin{algorithm}[H]
+\caption{Khai phá luật kết hợp toàn cục trên 4 địa điểm $S_1,\dots,S_4$}
+\begin{algorithmic}[1]
+\Require kích thước $|D_i|$, tổng $|D| = \sum_i |D_i|$, ngưỡng toàn cục $\mathrm{min\_count} = \mathrm{min\_sup}\cdot|D|$
+\Statex \textbf{Pha 1 -- Khai phá cục bộ (song song):}
+\State mỗi $S_i$ chạy Apriori/FP-growth trên $D_i$ với ngưỡng $\mathrm{min\_sup}\cdot|D_i|$ $\to$ $LF_i$ (tập mục phổ biến cục bộ + count)
+\Statex \textbf{Pha 2 -- Hợp ứng viên:}
+\State $CG = LF_1 \cup LF_2 \cup LF_3 \cup LF_4$ \Comment{chỉ gửi mã tập mục, không gửi giao dịch}
+\Statex \textbf{Pha 3 -- Đếm toàn cục:}
+\State mỗi $S_i$ đếm $\mathrm{count}_i(X)$ trên $D_i$ cho các $X \in CG$ mà nó chưa có count
+\State gửi $\mathrm{count}_i(X)$ tới site điều phối (hoặc quảng bá)
+\Statex \textbf{Pha 4 -- Quyết định:}
+\State $\mathrm{count}(X) = \sum_i \mathrm{count}_i(X)$; $X$ toàn cục phổ biến nếu $\mathrm{count}(X) \ge \mathrm{min\_count}$
+\State sinh luật mạnh từ các tập phổ biến toàn cục (xem Câu 5), dùng count đã có
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Giảm chi phí truyền thông.}
+\begin{itemize}
+  \item Chỉ trao đổi tập mục và số đếm, kích thước gần như độc lập với $|D|$. Số vòng truyền thông cố định (2 vòng).
+  \item Cắt tỉa cục bộ/toàn cục (kiểu FDM): với $X$ phổ biến cục bộ ở $S_i$, các site khác chỉ cần đếm $X$ khi các tập con của $X$ đã toàn cục phổ biến. Có thể dùng cận trên $\sum_i \mathrm{count}_i$ đã biết để loại sớm ứng viên chắc chắn không đạt.
+  \item Với CSDL cực lớn, có thể dùng ngưỡng cục bộ hơi thấp hơn hoặc lấy mẫu, đánh đổi lấy độ chính xác.
+\end{itemize}
+
+\newpage
+\section{Khai phá tăng dần khi thêm $\Delta DB$ (kiểu FUP)}
+
+Đã lưu $L_{DB}$ (các tập phổ biến của $DB$ cùng count). Gọi $DB' = DB \cup \Delta DB$, $\mathrm{min\_count}' = \mathrm{min\_sup}\cdot(|DB| + |\Delta DB|)$.
+
+\paragraph{Phân loại theo từng tập mục $X$ (mỗi mức $k$, như Apriori).}
+
+\begin{enumerate}
+  \item \textbf{$X \in L_{DB}$ (phổ biến trong $DB$ cũ):} chỉ cần đếm $X$ trong $\Delta DB$, rồi $\mathrm{count}'(X) = \mathrm{count}_{DB}(X) + \mathrm{count}_{\Delta}(X)$. Không cần quét lại $DB$. $X$ phổ biến mới nếu $\mathrm{count}'(X) \ge \mathrm{min\_count}'$.
+  \item \textbf{$X \notin L_{DB}$:} ta có $\mathrm{count}_{DB}(X) < \mathrm{min\_sup}\cdot|DB|$. Nếu $X$ cũng không phổ biến trong $\Delta DB$, tức $\mathrm{count}_{\Delta}(X) < \mathrm{min\_sup}\cdot|\Delta DB|$, thì $X$ không thể phổ biến trong $DB'$ (cộng hai bất đẳng thức, cùng lý luận như câu 3(d)). Chỉ khi $X$ phổ biến \emph{trong $\Delta DB$} mới phải quét $DB$ cũ để lấy $\mathrm{count}_{DB}(X)$. Số ứng viên này thường rất ít.
+  \item \textbf{Sinh ứng viên mức $k+1$} từ $L'_k$ mới theo Apriori, rồi lặp lại các bước trên.
+\end{enumerate}
+
+\paragraph{Điểm lợi.} $DB$ cũ (lớn) chỉ phải quét cho một tập nhỏ các ứng viên mới, còn phần lớn việc đếm thực hiện trên $\Delta DB$ (nhỏ). Khi $\Delta DB$ nhỏ và phân bố ổn định, có thể không cần quét $DB$ cũ.
+
+\paragraph{Hướng khác.} Lưu thêm \emph{biên âm} (các tập gần phổ biến), hoặc dùng cây FP-tree với thứ tự mục cố định (CanTree) để chỉ cần chèn các giao dịch của $\Delta DB$ vào cây rồi khai phá lại. Khi tỉ lệ $\Delta DB$ lớn hoặc phân bố thay đổi nhiều thì nên khai phá lại từ đầu.
+
+\newpage
+\section{Khai phá tập mục có xét số lần xuất hiện}
+
+\paragraph{Mô hình.} Giỏ hàng là \emph{multiset}, ví dụ $\{\text{cake}{:}4, \text{milk}{:}3\}$. Tập mục $X = \{a{:}q_1, b{:}q_2,\dots\}$ được hỗ trợ bởi giao dịch $T$ nếu $T[a] \ge q_1, T[b] \ge q_2,\dots$ Hệ thức tập con cũng là \emph{đa tập con}, nên tính chất Apriori vẫn đúng: $\{a{:}4\} \supseteq \{a{:}3\}$ thì $\sup(\{a{:}3\}) \ge \sup(\{a{:}4\})$.
+
+\paragraph{Cách 1 -- Mã hoá thành mục mới (``$a \ge j$ lần'').}
+
+Với mỗi mục $a$ có số lượng tối đa $q_{max}$, tạo các mục $a^1, a^2,\dots, a^{q_{max}}$ với nghĩa ``mua $a$ ít nhất $j$ lần''. Mỗi giao dịch có $a$ với số lượng $q$ được biến thành $a^1,\dots,a^q$. Sau đó chạy Apriori hoặc FP-growth bình thường.
+\begin{itemize}
+  \item Ràng buộc: $a^j$ chỉ xuất hiện khi $a^{j-1}$ cũng xuất hiện (tính chất tự nhiên của mã hoá).
+  \item Cắt tỉa: chỉ sinh $a^j$ nếu $a^{j-1}$ đã phổ biến, vì $\sup(a^j) \le \sup(a^{j-1})$.
+\end{itemize}
+
+\paragraph{Cách 2 -- Điều chỉnh trực tiếp thuật toán.}
+
+\begin{itemize}
+  \item \textbf{Apriori:} ứng viên là multiset. Khi nối, thêm điều kiện: có thể nối hai tập cùng tiền tố (như bình thường) hoặc \emph{tăng số lượng} của một mục ($a{:}2 \to a{:}3$). Cắt tỉa kiểm tra mọi đa tập con bậc $k-1$ (kể cả giảm số lượng một mục đi 1). Khi đếm, kiểm tra $T[i] \ge q_i$ cho từng mục.
+  \item \textbf{FP-growth:} mỗi nút lưu $(item, count)$. Cách đơn giản là \emph{lặp mục trong giao dịch} theo số lượng và đưa vào cây, ví dụ $a\,a\,a\,a\,m\,m\,m$. Khi đệ quy, đường tiền tố có thể chứa cùng một mục nhiều lần, và ta cho phép chọn mục đó với số lượng $1..q$. Hoặc dùng cây có nhánh $(a,1)\to(a,2)\to\dots$
+\end{itemize}
+
+\paragraph{Giảm bùng nổ.} Rời rạc hoá số lượng (1, 2--3, $\ge 4$) thành vài mức, vì giá trị chính xác thường ít ý nghĩa. Có thể thêm ràng buộc số lượng tối đa khi khai phá.
+
+\newpage
+\section{(Dự án lập trình) Tối ưu FP-growth}
+
+Đây là dự án thực nghiệm, tôi trình bày \textbf{thiết kế, giải thuật và kế hoạch đánh giá} cho cả ba hướng. Bạn chọn một hướng để cài đặt trên nền \texttt{fpgrowth} ở Câu 7 (baseline).
+
+\subsection{Chiếu từ trên xuống (top-down, theo đường dẫn hậu tố)}
+
+\begin{itemize}
+  \item Sắp xếp các mục theo support \emph{tăng dần} khi xây cây (mục ít phổ biến gần gốc, ngược với FP-growth thông thường). Khi đó, mỗi nút đã chứa đủ thông tin về mọi mục ``sau'' nó.
+  \item Với mục $p$, thay vì duyệt lên tiền tố, duyệt \emph{xuống} từ các nút $p$ qua các hậu tố. Cơ sở mẫu điều kiện gồm các hậu tố cùng count của nút $p$.
+  \item Lợi thế: có thể dùng đường dẫn \emph{đã được chia sẻ} trong cây gốc mà không cần copy cho từng mục, vì các con trỏ đi xuống trỏ trực tiếp vào cây hiện có.
+  \item \textbf{Đánh giá:} đo thời gian, bộ nhớ, số FP-tree điều kiện được sinh ra trên dữ liệu dày/thưa với nhiều min\_sup. Kỳ vọng: top-down giảm số cây điều kiện trên dữ liệu dày, nhưng việc duyệt hậu tố có thể chậm hơn khi cây rộng.
+\end{itemize}
+
+\subsection{Nút mảng + con trỏ (nén chuỗi không phân nhánh)}
+
+\begin{itemize}
+  \item Nút ``nén'' lưu một \textbf{mảng item} và \textbf{mảng count} thay vì một item. Chuỗi liên tiếp các nút chỉ có một con và cùng count được gộp thành một nút.
+  \item Khi chèn giao dịch mới, tách nút tại điểm phân nhánh (giống cây Patricia/radix).
+  \item \textbf{Lợi thế:} giảm số nút và con trỏ (mỗi nút tốn khoảng 40--48 byte với con trỏ cha, con, liên kết) nên tiết kiệm bộ nhớ trên dữ liệu thưa có nhiều chuỗi dài.
+  \item \textbf{Hạn chế:} chèn và tách phức tạp hơn, cache locality tốt hơn nhưng độ phức tạp code cao hơn.
+  \item \textbf{Đánh giá:} so sánh số nút, bộ nhớ đỉnh (\texttt{tracemalloc}) và thời gian xây/khai phá trên dữ liệu thưa và dày.
+\end{itemize}
+
+\subsection{Đẩy sang phải (push-right) các nhánh đã khai phá}
+
+\begin{itemize}
+  \item Sau khi khai phá xong mục $p$ (từ mục có thứ tự cuối), thay vì bỏ nhánh của $p$, ta \textbf{hợp nhất} các đường tiền tố của $p$ vào các nhánh còn lại: với mỗi đường $\dots\to a \to p$, cộng count của nhánh vào nút $a$ ở phần còn lại (đẩy sang các nhánh anh em).
+  \item Lợi thế: khi khai phá $a$, thông tin của $p$ đã nằm sẵn trong cây nên \emph{không cần sinh riêng cơ sở mẫu điều kiện cho nhiều mục}, chia sẻ được cấu trúc giữa các mục.
+  \item \textbf{Thực hiện:} duyệt header table theo thứ tự ngược. Với mỗi $p$ sau khi khai phá, chạy $\mathrm{merge}(\mathrm{path\_without\_}p, \mathrm{count})$ vào cây.
+  \item \textbf{Đánh giá:} so sánh số cây điều kiện sinh ra, tổng số nút tạo mới, thời gian, bộ nhớ so với baseline trên nhiều bộ dữ liệu và min\_sup. Báo cáo bảng, kèm đồ thị thời gian theo min\_sup.
+\end{itemize}
+
+\paragraph{Khung đánh giá chung.} Dữ liệu (Retail, T10I4D100K, Chess, Mushroom), min\_sup giảm dần, đo thời gian chạy, bộ nhớ đỉnh và số nút cây, kiểm tra kết quả giống baseline bằng \texttt{assert result\_opt == result\_base}.
+
+\newpage
+\section{Luật mạnh nhưng các mục tương quan âm}
+
+\paragraph{Ví dụ.} Trong 10\,000 giao dịch: 6000 giao dịch có \emph{trò chơi (game)}, 7500 có \emph{video}, 4000 có cả hai. Cho $\mathrm{min\_sup}=30\%$, $\mathrm{min\_conf}=60\%$.
+
+Xét luật $\mathrm{game} \Rightarrow \mathrm{video}$:
+\begin{itemize}
+  \item $s = 4000/10000 = 40\% \ge 30\%$
+  \item $c = 4000/6000 = 66.7\% \ge 60\%$
+\end{itemize}
+
+$\Rightarrow$ Luật \textbf{mạnh}.
+
+Nhưng $P(\mathrm{video}) = 75\% > 66.7\%$, và
+\[
+  \mathrm{lift} = \frac{P(\mathrm{game} \wedge \mathrm{video})}{P(\mathrm{game})\cdot P(\mathrm{video})} = \frac{0.40}{0.60 \times 0.75} = 0.89 < 1.
+\]
+
+$\Rightarrow$ Hai mục \textbf{tương quan âm}. Biết khách mua game lại làm giảm khả năng họ mua video so với mức chung. Luật mạnh chỉ dựa trên hỗ trợ và tin cậy có thể gây hiểu nhầm nên cần thêm độ đo tương quan.
+
+\newpage
+
+\section{Hot dog và hamburger ($n=5000$)}
+
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & Có hot dog & Không hot dog & Tổng hàng \\
+\midrule
+Có hamburger & 2000 & 500 & 2500 \\
+Không hamburger & 1000 & 1500 & 2500 \\
+\midrule
+T��ng cột & 3000 & 2000 & 5000 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Luật \emph{hot dogs} $\Rightarrow$ \emph{hamburgers} có mạnh không?}
+
+\begin{itemize}
+  \item $s = 2000/5000 = 40\% \ge 25\%$
+  \item $c = 2000/3000 = 66.7\% \ge 50\%$
+\end{itemize}
+
+$\Rightarrow$ \textbf{Mạnh.}
+
+\subsection{Mua hot dog có độc lập với mua hamburger không?}
+
+$P(hd) = 0.6$, $P(hb) = 0.5$, $P(hd \wedge hb) = 0.4$.
+
+\[
+  \mathrm{lift} = \frac{0.4}{0.6 \times 0.5} = 1.33 > 1 \quad \Rightarrow \quad \textbf{Không độc lập, tương quan dương.}
+\]
+
+Mua hot dog làm tăng khả năng mua hamburger.
+
+Kiểm tra bằng $\chi^2$: giá trị kỳ vọng của 4 ô là 1500, 1500, 1000, 1000. Do đó
+\[
+  \chi^2 = \frac{500^2}{1500}\cdot 2 + \frac{500^2}{1000}\cdot 2 = 166.67\cdot 2 + 250\cdot 2 = 833.3.
+\]
+
+Giá trị này rất lớn, và ô $(hd, hb)$ có quan sát (2000) $>$ kỳ vọng (1500) nên tương quan dương.
+
+\subsection{So sánh các độ đo}
+
+Gọi $A = \text{hot dog}$, $B = \text{hamburger}$.
+
+\begin{center}
+\begin{tabular}{lp{3.6cm}cp{3cm}}
+\toprule
+Độ đo & Công thức & Giá trị & Nhận xét \\
+\midrule
+all\_confidence & $\sup(AB)/\max(\sup A,\sup B)$ & $2000/3000=\mathbf{0.667}$ & $>0.5 \to$ dương \\
+max\_confidence & $\max(P(A|B), P(B|A)) = \max(0.8, 0.667)$ & $\mathbf{0.800}$ & dương \\
+Kulczynski & $\tfrac12(P(A|B)+P(B|A))$ & $\mathbf{0.733}$ & dương \\
+cosine & $\sup(AB)/\sqrt{\sup A \cdot \sup B} = 2000/\sqrt{3000\cdot2500}$ & $\mathbf{0.730}$ & dương \\
+lift & $P(AB)/(P(A)P(B))$ & $\mathbf{1.333}$ & $>1 \to$ dương \\
+correlation (hệ số $\varphi$) & $(0.4-0.3)/\sqrt{0.6\cdot0.4\cdot0.5\cdot0.5}$ & $\mathbf{0.408}$ ($\chi^2=833.3$) & dương \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Nhận xét.}
+\begin{itemize}
+  \item Cả 6 độ đo đều cho cùng kết luận: \textbf{tương quan dương}.
+  \item Bốn độ đo đầu (all\_conf, max\_conf, Kulczynski, cosine) là \textbf{null-invariant}, không bị ảnh hưởng bởi số giao dịch không chứa $A$ lẫn $B$ (ở đây 1500). Giá trị trong $[0,1]$, ngưỡng 0.5 là mốc trung tính.
+  \item \texttt{lift} và $\chi^2$ \textbf{không} null-invariant. Chúng thay đổi mạnh khi thêm các giao dịch rỗng, nên kém tin cậy trên dữ liệu có nhiều giao dịch rỗng.
+  \item Tỉ lệ mất cân bằng $IR = |\sup(A)-\sup(B)|/(\sup(A)+\sup(B)-\sup(AB)) = 500/3500 \approx 0.14$, khá cân bằng, nên Kulczynski là đủ để kết luận.
+  \item \texttt{all\_confidence} (0.667) là độ đo khắt khe nhất, \texttt{max\_confidence} (0.8) hào phóng nhất. Kulczynski và cosine nằm giữa.
+\end{itemize}
+
+\newpage
+\section{(Dự án lập trình) Quan hệ đồng tác giả trên DBLP}
+
+\subsection{Khai phá các nhóm đồng tác giả tương quan chặt}
+
+\begin{itemize}
+  \item \textbf{Mô hình hoá:} mỗi bài báo là một giao dịch, tác giả là các item. Mẫu phổ biến là nhóm tác giả thường xuyên cùng đứng tên.
+  \item \textbf{Tiền xử lý:} phân tích XML bằng cách đọc dòng (streaming), chuẩn hoá tên (xử lý trùng tên, viết tắt), bỏ bài chỉ có một tác giả.
+  \item \textbf{Khai phá:} dùng FP-growth hoặc Eclat, với $\mathrm{min\_sup}$ rất thấp (đếm tuyệt đối, ví dụ $\ge 5$ bài) vì dữ liệu cực thưa (hàng triệu tác giả, mỗi bài chỉ vài tác giả). Có thể bắt đầu từ cặp (2-itemset) rồi mở rộng, vì nhóm tác giả thường nhỏ.
+  \item \textbf{Lọc theo tương quan:} loại các mẫu có Kulczynski hoặc cosine thấp, giữ lại nhóm thực sự gắn bó.
+  \item Dùng \emph{tập mục đóng} để giảm lặp.
+\end{itemize}
+
+\subsection{Độ đo nào tốt nhất?}
+
+\textbf{Kulczynski kết hợp với imbalance ratio (IR)} là lựa chọn thuyết phục nhất, xếp sau là cosine.
+
+\begin{itemize}
+  \item Dữ liệu DBLP có rất nhiều ``giao dịch rỗng'' đối với cặp tác giả bất kỳ (hầu hết bài báo không có cả hai). \texttt{lift} và $\chi^2$ vì thế đưa ra giá trị cực lớn và gây hiểu nhầm. Chọn độ đo null-invariant.
+  \item \texttt{all\_confidence} quá khắt khe với quan hệ \textbf{bất đối xứng}, ví dụ giáo sư có 300 bài, sinh viên có 10 bài và cả 10 bài đều cùng giáo sư. $\mathrm{all\_conf} = 10/300 \approx 0.03$, trông như yếu dù quan hệ rất chặt.
+  \item $\mathrm{Kulczynski} = \tfrac12(10/10 + 10/300) \approx 0.52$ ghi nhận được điểm mạnh một chiều. IR cao ($\approx 0.97$) cho biết đây là quan hệ \textbf{mất cân bằng} (thầy--trò) chứ không phải đồng đẳng.
+  \item Cặp đồng nghiệp ngang hàng thì có Kulc cao và IR thấp.
+\end{itemize}
+
+\subsection{Dự đoán quan hệ người hướng dẫn -- người được hướng dẫn và thời gian}
+
+\paragraph{Đặc trưng theo thời gian cho từng cặp $(A,B)$ đã đồng tác giả.}
+\begin{enumerate}
+  \item \textbf{Thứ tự thâm niên:} năm công bố đầu tiên của $A$ sớm hơn $B$ (ví dụ $\ge 3$--5 năm).
+  \item \textbf{Bất đối xứng:} $P(A|B) = \mathrm{count}(A,B)/\mathrm{count}(B)$ rất cao (hầu hết bài của $B$ có $A$) trong khi $P(B|A)$ thấp. Tương ứng Kulc trung bình, IR cao.
+  \item \textbf{Khởi đầu:} bài đầu tiên của $B$ (hoặc những bài đầu) đồng tác giả với $A$.
+  \item \textbf{Xu hướng thời gian:} tần suất đồng tác giả của $(A,B)$ tăng trong những năm đầu của $B$, sau đó giảm khi $B$ độc lập ($B$ bắt đầu có nhiều tác giả khác, hoặc bài không còn $A$).
+\end{enumerate}
+
+\paragraph{Mô hình.}
+\begin{itemize}
+  \item Dựng đồ thị đồng tác giả có hướng và có nhãn thời gian, tính đặc trưng ở trên cho mỗi cạnh theo từng năm.
+  \item Chấm điểm bằng quy tắc, hoặc huấn luyện bộ phân loại (logistic regression, cây quyết định, hoặc mô hình đồ thị xác suất ràng buộc thời gian) với một ít nhãn có sẵn (ví dụ từ Mathematics Genealogy), rồi chọn $A$ có điểm cao nhất làm người hướng dẫn của $B$.
+  \item Ràng buộc: mỗi sinh viên $B$ có rất ít người hướng dẫn, và đồ thị hướng dẫn là DAG (không có chu trình).
+\end{itemize}
+
+\paragraph{Ước lượng khoảng thời gian hướng dẫn.}
+\begin{itemize}
+  \item Bắt đầu: năm có bài đồng tác giả đầu tiên của $(A,B)$, thường là năm đầu hoặc gần đầu sự nghiệp của $B$.
+  \item Kết thúc: năm mà tỉ lệ $P(A|B)$ theo năm giảm đáng kể hoặc ngừng đồng tác giả, thường sau khoảng 3--6 năm. Có thể lấy điểm gãy của chuỗi $P(A|B)$ theo năm.
+\end{itemize}
+
+\paragraph{Đánh giá.} Độ chính xác và độ phủ so với dữ liệu tham chiếu, sai số (năm) của khoảng thời gian dự đoán.
+
+\end{document}
